@@ -1,0 +1,19 @@
+titulo: O primeiro golpe da história
+tema: seguranca
+musica: travessa
+legenda: Mensagem alterada, urgência e promessa boa demais. O golpe é velho, e a Bíblia mostra como ele funciona. 🎣
+hashtags: #golpe #segurancadigital #genesis3 #fe #codigodafe
+# quarto_dev
+[=david@50x1.45.celular; notif:Prêmio|Você ganhou! Clique agora; titulo:O PRIMEIRO *GOLPE* DA HISTÓRIA] Golpe de mensagem falsa não nasceu no celular. O *primeiro* está lá em Gênesis.
+# jardim | Gênesis 3
+[=eva@28x1.15.duvida; =arvore_fruto@70,-10x1.1; >serpente@58x1.2; fala serpente:Deus falou isso mesmo?] A serpente começou assim: foi isso *mesmo* que Deus disse?
+# jardim
+[=serpente@50x1.6; busca:como funciona o golpe|1. mudar um pouquinho a mensagem / 2. criar dúvida e pressa / 3. prometer demais] Olha a técnica. Ela mudou um pouquinho a mensagem, criou *dúvida*, e prometeu demais.
+# rede
+[=david@28x1.2.explica; *isca@74,44x1; b:PARECE IGUAL. NÃO É.] Hoje é a mesma coisa. O site parece o do banco. O áudio parece a sua *mãe*. Mas é isca.
+# montes | Mateus 4
+[=jesus@32x1.2.explica; >serpente@76x1.1; verso:@Mt 4:4|palavra] E como Jesus respondeu à tentação? *Conferindo* na fonte. Está escrito!
+# estudio
+[=david@50x1.5.fala; lista:PARE ANTES DE CLICAR/CONFIRA NA FONTE OFICIAL/PERGUNTE PARA ALGUÉM] Então anota. Para antes de clicar. [item+] Confere na fonte oficial. [item+] Pergunta para alguém de *confiança*. [item+]
+# estudio
+[=david@50x1.5.aponta; siga:@] Manda para a sua *mãe* e para o grupo da igreja. Vai evitar muita dor de cabeça. E segue o Código da Fé.

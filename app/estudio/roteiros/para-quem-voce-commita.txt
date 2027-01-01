@@ -1,0 +1,18 @@
+titulo: Para quem você está trabalhando?
+tema: carreira
+musica: codigo
+legenda: O chefe vê a entrega. Deus vê o capricho naquele detalhe que ninguém vai notar. 💼
+hashtags: #trabalho #carreira #excelencia #devcristao #codigodafe
+# escritorio
+[=david@27x1.2.pensa; =dev@72x1.15.digita; titulo:PARA QUEM VOCÊ *TRABALHA*?] Ninguém vai ver esse pedacinho do código. Então... faço de *qualquer* jeito?
+# datacenter
+[=robo_mau@74x1.2; =david@28x1.2.nega; codigo:gambiarra.js|// depois eu arrumo / // ninguém vai notar / // funcionou, não mexe] Todo mundo conhece essa voz. Depois eu arrumo. Ninguém vai *notar*.
+# oficina
+[=jose_nt@30x1.2.serrote:serrote; =jesus_menino@70x1.1; b:JESUS TRABALHOU COM AS MÃOS] Antes de pregar, Jesus passou anos numa oficina, *trabalhando*. Será que ele entregava mesa torta?
+# estudio | Colossenses 3:23
+[=david@50x1.4.le; verso:@Cl 3:23|coração] Paulo escreveu: tudo o que fizerem, façam de todo o *coração*, como para o Senhor.
+# escritorio
+[=dev@28x1.15.joinha; =devinha@72x1.15.digita; lista:TESTAR ANTES DE ENTREGAR/AJUDAR QUEM ESTÁ TRAVADO/SER HONESTO COM O PRAZO] Isso muda a segunda-feira. Testar antes de entregar. [item+] Ajudar o colega travado. [item+] Falar a *verdade* sobre o prazo. [item+]
+# estudio
+[=david@50x1.5.explica; frase:Seu trabalho também prega.] Seu chefe é passageiro. Quem assina o seu crachá *de verdade* é o Senhor.
+[david.joinha; siga:@] Marca aquele colega que faz tudo com capricho. E segue o Código da Fé.

@@ -1,0 +1,18 @@
+titulo: Seu filho aprende com quem fala mais com ele
+tema: familia
+musica: coracao
+legenda: O algoritmo tem todo o tempo do mundo para o seu filho. E você? 👨‍👩‍👧‍👦
+hashtags: #familia #filhos #telas #fe #codigodafe
+# sala
+[=david@27x1.25.fala; =menino_tec@72x1.3.celular; titulo:QUEM ESTÁ *CRIANDO* SEU FILHO?] Tem alguém falando com o seu filho *horas* por dia. E talvez não seja você.
+# rede
+[=robo@50x1.4; busca:o que o algoritmo quer?|mais um vídeo / só mais um / mais um] O algoritmo é paciente. Nunca cansa. E só quer uma coisa: mais um *vídeo*.
+# casa | Deuteronômio 6
+[=pai@30x1.15.explica; =menino@60x1.1; =menina@80x1.1; verso:@Dt 6:7|filhos] Agora olha a ordem que Deus deu para os pais: falar da Palavra em casa, no *caminho*, ao deitar e ao levantar.
+# celula
+[=david@50x1.4.explica; versus:Tela / prende / cansa|Conversa / ensina / fica] Não é para jogar a internet *fora*. É para você falar mais do que ela.
+# cozinha
+[=familia_hoje@50x1.1; lista:JANTAR SEM CELULAR/VÍDEO JUNTO, NÃO SOZINHO/UMA HISTÓRIA ANTES DE DORMIR] Começa pequeno. Jantar sem celular. [item+] Assistir *junto*. [item+] E uma história da Bíblia antes de dormir. [item+]
+# estudio
+[=david@50x1.5.coracao; frase:Ninguém lembra do vídeo. Todo mundo lembra do colo.] Daqui a vinte anos ele não vai lembrar do *vídeo*. Vai lembrar de você.
+[david.acena; siga:@] Marca um pai ou uma mãe que está tentando. E segue o Código da Fé.

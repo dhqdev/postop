@@ -1,0 +1,18 @@
+titulo: Qual é a senha do seu coração?
+tema: seguranca
+musica: leve
+legenda: Você não deixa qualquer aplicativo entrar no celular. E no coração? 🔐
+hashtags: #coracao #proverbios #fe #seguranca #codigodafe
+# estudio
+[=david@50x1.5.explica; titulo:QUEM TEM *ACESSO* AO SEU CORAÇÃO?] Você sabe quais aplicativos têm acesso à sua câmera. Mas sabe o que tem acesso ao seu *coração*?
+# rede
+[=david@28x1.2.celular; *celular_redes@74x1.3; fluxo:VEJO / PENSO / SINTO / FAÇO] Tudo o que você assiste entra. Vira pensamento, vira sentimento, vira *atitude*.
+# quarto_dev | Provérbios 4:23
+[=david@50x1.35.le; ~coracao@80,40; verso:@Pv 4:23|Guarde] {Pv 4:23}
+# datacenter
+[=david@28x1.2.mostra; *cadeado@74x1.5; codigo:permissoes|fofoca: bloquear / comparação: bloquear / Palavra: permitir / bons amigos: permitir] Então revisa as *permissões*. Fofoca? Bloqueia. Comparação? Bloqueia. A Palavra? Acesso total!
+# campo | Filipenses 4:8
+[=david@50x1.35.mostra; fx petalas; lista:VERDADEIRO/JUSTO/PURO/AMÁVEL] Paulo até deixou o filtro pronto: tudo o que é verdadeiro [item+], justo [item+], puro [item+] e *amável* [item+], nisso pensem.
+# estudio
+[=david@50x1.5.aponta; frase:O que você deixa entrar hoje, você vira amanhã.] Hoje, deixa de seguir uma conta que te faz *mal*. E começa a seguir uma que te faz bem.
+[david.joinha; siga:@] Pode ser esta aqui, né? Segue o Código da Fé.

@@ -1,0 +1,20 @@
+titulo: Noé: o projeto mais criticado da história
+tema: herois
+musica: heroi
+legenda: Sem chuva, sem aplausos e com prazo desconhecido. Noé entregou mesmo assim. 🛶
+hashtags: #noe #fe #gestaodeprojetos #biblia #codigodafe
+# estudio
+[=david@50x1.5.explica; titulo:O PROJETO MAIS *CRITICADO* DA HISTÓRIA] Imagina tocar um projeto em que o cliente é Deus, o prazo é segredo e todo mundo *ri* de você.
+# campo | Gênesis 6
+[=noe@24x1.15.martela; =arca_obra@68,-30x1.1; >povo1@50,14x.9.aponta+rindo; b:UM BARCO? LONGE DO MAR?] Esse foi *Noé*. Construindo um barco gigante, longe do mar.
+# oficina
+[=noe@28x1.2.mostra; *rolo@72x1.3; codigo:arca.md|comprimento = 135 metros / largura = 22 metros / andares = 3] E o projeto veio com *documentação*! Medidas, madeira, andares, até a porta. Deus é detalhista.
+# campo
+[=noe@28x1.15.serrote:serrote; =filho_noe@70x1.1.martela; fluxo:PLANEJAR / CONSTRUIR / CONFIAR] Noé não tinha como testar. Não tinha chuva para provar que ele estava *certo*. Ele só tinha a palavra de Deus.
+# tempestade | Gênesis 7
+[=arca@50,-10x1.2; fx chuva; ok:PROJETO ENTREGUE|100% da família a salvo] Até que choveu. E o que parecia loucura virou *salvação*.
+# manha | Gênesis 6:22
+[=david@50x1.35.le; ~arcoiris@50,30x1.5; verso:@Gn 6:22|tudo] Sabe qual é o segredo? Está em uma frase: ele fez *tudo* o que Deus mandou.
+# estudio
+[=david@50x1.5.aponta; frase:Obediência não precisa de plateia.] Se Deus te deu uma missão e ninguém está entendendo, continua *martelando*.
+[david.joinha; siga:@] Conta aqui qual é a sua arca. E segue o Código da Fé.

@@ -1,0 +1,19 @@
+titulo: Seu celular fez uma reunião
+tema: vida_digital
+musica: travessa
+legenda: Quem ganha os primeiros cinco minutos do seu dia? 📱📖 Marque aquela pessoa que acorda já rolando o feed.
+hashtags: #vidadigital #devocional #rotina #cristao #codigodafe
+# quarto_dev
+[=david@38x1.12.dorme; =mascote_celular@82x1.15.cochicha; titulo:SEU CELULAR FEZ UMA *REUNIÃO*] Enquanto você dormia, as coisas do seu quarto fizeram uma *reunião*.
+# escritorio | 3 da manhã
+[=mascote_celular@27x1.15.explica; =mascote_sino@73x1.05; b:PAUTA: QUEM ACORDA ELE?] O celular abriu a pauta: quem pega ele *primeiro* amanhã? [fala mascote_sino:EU! EU! EU!; mascote_sino.festa] O sino das notificações levantou a mão. Três vezes.
+# cafeteria
+[=mascote_bateria@28x1.1.cansado; =mascote_cafe@72x1.1.joinha; fala mascote_bateria:TÔ COM 3%] A bateria pediu para sair mais cedo. [fala mascote_cafe:EU SEGURO!] O café falou que segurava as *pontas*.
+# biblioteca
+[=mascote_biblia@50x1.35.parado] Lá no fundo, bem quietinha, a *Bíblia* levantou a mão. [mascote_biblia.acena; fala mascote_biblia:POSSO SER A PRIMEIRA?] Posso ser a primeira?
+# montes | Mateus 6:33
+[=jesus@50x1.2.explica; verso:@Mt 6:33|primeiro] Jesus já tinha votado nela. Busquem *primeiro* o Reino de Deus. O resto vem depois.
+# manha
+[=david@30x1.25.le; =mascote_biblia@72x1.1.festa; lista:CINCO MINUTOS/ANTES DA PRIMEIRA NOTIFICAÇÃO] Amanhã, faz um teste. *Cinco* minutos com a Palavra [item+] antes da primeira notificação. [item+] O celular espera.
+# estudio
+[=david@50x1.5.joinha; siga:@] E você, quem ganha o seu primeiro *minuto* do dia? Conta aqui, e segue o Código da Fé.

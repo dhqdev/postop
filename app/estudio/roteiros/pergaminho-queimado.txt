@@ -1,0 +1,20 @@
+titulo: O computador leu um rolo queimado da Bíblia
+tema: historia
+musica: profundo
+legenda: Queimado e impossível de abrir. O computador leu mesmo assim: era Levítico. 🔥📜
+hashtags: #arqueologia #biblia #tecnologia #engedi #codigodafe
+# estudio
+[=david@50x1.5.explica; titulo:LERAM UM ROLO *QUEIMADO*] Um rolo da Bíblia virou *carvão*. Ninguém podia abrir. E um computador leu mesmo assim.
+# deserto
+[=sacerdote@26x1.1; =pergaminho@66x1.3; fx fogo; conta:1970|achado em En-Gedi, Israel] Em 1970, arqueólogos acharam esse rolo numa sinagoga antiga, em *En-Gedi*. Todo queimado. Se tocasse, virava pó.
+# laboratorio
+[=cientista@30x1.2.pensa; =pergaminho@72x1.2; busca:como ler sem abrir?|esperar 45 anos / criar a tecnologia] Guardaram por mais de *quarenta* anos, esperando alguém ter uma ideia.
+# laboratorio
+[=cientista@24x1.15.digita; =monitor@72x1.2; barra:Desenrolando no computador|100; som digital .5] Aí fizeram um tipo de *tomografia*. E um programa desenrolou o rolo camada por camada. Sem encostar!
+# luz | Levítico
+[=pergaminho@50x1.8; fx brilhos; ok:TEXTO ENCONTRADO|Levítico, capítulos 1 e 2] E as letras apareceram. Era o livro de *Levítico*. O mesmo texto que a gente lê até hoje.
+# estudio | Isaías 40:8
+[=david@50x1.4.le; verso:@Is 40:8|permanece] O fogo passou. Os séculos passaram. E a Palavra *ficou*.
+# estudio
+[=david@50x1.5.coracao; frase:Deus ainda lê o que o fogo queimou.] Se Deus preservou um rolo queimado, ele também sabe *ler* a sua história, mesmo nas partes que você acha que viraram cinza.
+[david.acena; siga:@] Manda para aquele amigo que ama história. E segue o Código da Fé.

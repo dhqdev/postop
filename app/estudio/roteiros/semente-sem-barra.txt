@@ -1,0 +1,19 @@
+titulo: Cresce sem barra de progresso
+tema: parabolas
+musica: caminho
+legenda: Você não vê, mas está crescendo. 🌱 Marcos 4:26-28
+hashtags: #parabolas #paciencia #oracao #jesus #codigodafe
+# trigal
+[=david@31x1.35.explica; =mascote_semente@74x1.35.acena; titulo:CRESCE SEM BARRA DE *PROGRESSO*] Jesus contou a história de uma coisa que cresce *sem* barra de progresso.
+# campo | Marcos 4:26
+[=semeador@30x1.15.lanca; =mascote_semente@70x1.2.festa] Um homem jogou a semente na terra. Não pôs câmera. Não pôs alarme. Foi *dormir*.
+# noite | Marcos 4:27
+[=semeador@30x1.1.dorme; =mascote_semente@72x1.25.dorme; barra:Crescendo em silêncio|100] Dorme, acorda. Dorme, acorda. E a semente *cresce*, sem ele saber como.
+# quarto_dev
+[=david@32x1.25.pensa; =mascote_celular@72x1.05.bravo; fala mascote_celular:CADÊ A PORCENTAGEM?] A gente quer ver a *porcentagem* de tudo. Trinta por cento, sessenta, concluído.
+# estudio
+[=david@50x1.5.sente; frase:Deus trabalha em segundo plano.] Mas você orou por alguém e parece que nada mudou? Calma. Deus também trabalha em *segundo plano*.
+# trigal | Marcos 4:28
+[=mascote_semente@20x1.1.festa; =broto@48x1.3; *trigo@62x1.3; *mascote_pao@82x1.05.alegre; fluxo:FOLHA/ESPIGA/GRÃO] Primeiro a folha. Depois a espiga. Depois o grão. E um belo dia, vira *pão*.
+# estudio
+[=david@50x1.5.joinha; siga:@] Não desenterra a semente para conferir! *Continua* regando. E segue o Código da Fé.

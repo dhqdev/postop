@@ -1,0 +1,18 @@
+titulo: Perdão não é Ctrl+Z
+tema: biblia_dev
+musica: piano
+legenda: Ctrl+Z finge que nada aconteceu. A cruz viu tudo e pagou mesmo assim. ✝️
+hashtags: #perdao #graca #programacao #jesus #codigodafe
+# quarto_dev
+[=david@50x1.45.digita; titulo:E SE A VIDA TIVESSE *CTRL+Z*?] Quem nunca quis apertar *Ctrl Z* na própria vida? Apagar aquela mensagem. Aquela escolha.
+# codigo_chuva
+[=david@50x1.25.triste; terminal:$ desfazer erro_antigo / erro: o passado é somente leitura] Só que o passado é um arquivo de *leitura*. Você não consegue editar.
+# estudio
+[=david@50x1.5.nega; versus:Ctrl+Z / finge que não foi / esconde o histórico|Perdão / sabe de tudo / paga a conta] E perdão não é isso. Ctrl Z *finge* que nada aconteceu. O perdão de Deus viu tudo, e mesmo assim pagou a conta.
+# calvario
+[=tres_cruzes@50,-30x1.3; fx luz; codigo:cruz.log|divida = "minha" / pago_por = "Jesus" / status = "está consumado"] Na cruz, Jesus não apagou o registro. Ele *assinou* no seu lugar.
+# manha | 1 João 1:9
+[=david@50x1.35.ora; verso:@1Jo 1:9|purificar] {1Jo 1:9}
+# estudio
+[=david@50x1.5.explica; fluxo:CONFESSAR / RECEBER / RECOMEÇAR] Então não esconde o erro. *Confessa*. Recebe o perdão. E recomeça, com a mudança já salva.
+[david.coracao; siga:@] Se hoje você precisava ouvir isso, segue o Código da Fé.

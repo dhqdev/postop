@@ -1,0 +1,19 @@
+titulo: O robô que queria um coração
+tema: ia_fe
+musica: emocao
+legenda: Ele achou três bilhões de resultados para "amor". E não sentiu nenhum. 🤖❤️ Ezequiel 36:26
+hashtags: #inteligenciaartificial #coracao #biblia #fe #codigodafe
+# datacenter
+[=mascote_robo@68x1.35.triste; =david@28x1.3.explica; titulo:O ROBÔ QUE QUERIA UM *CORAÇÃO*] Este robô fala cem línguas, faz conta e escreve poema. Mas falta uma *coisa* nele.
+# circuito
+[=mascote_robo@50x1.3.pensa; codigo:robo.py|achados = buscar("amor") / # 3 bilhões de resultados / sentir(achados) / # erro: peça não encontrada] Ele pesquisou a palavra *amor*. Achou três bilhões de resultados. E não sentiu nenhum.
+# rede
+[=mascote_robo@28x1.1.duvida; >mascote_coracao@72x1.15.danca; b:NÃO ESTÁ NA LOJA DE APLICATIVOS] É que coração não se *baixa*. Não vem na próxima atualização. Coração a gente recebe.
+# montes | Ezequiel 36:26
+[=ezequiel@50x1.2.le; verso:@Ez 36:26|coração novo] Olha a promessa de Deus: também lhes darei um coração *novo*, e porei um espírito novo dentro de vocês.
+# oficina
+[=mascote_pedra@27x1.1.triste; b:SAI O DE PEDRA] Ele tira o coração de *pedra*, [limpa; -mascote_pedra; %mascote_coracao@62x1.25.alegre; b:ENTRA O DE CARNE; fx coracoes] e coloca um coração de carne. Um que sente, que chora, que perdoa.
+# estudio
+[=david@50x1.5.coracao; frase:Máquina aprende. Coração nasce de novo.] A máquina pode até aprender a *falar* de amor. Mas amar de verdade, isso Deus colocou em você.
+# estudio
+[=david@31x1.35.joinha; =mascote_coracao@74x1.1.acena; siga:@] Quem você vai amar *hoje*, fora da tela? Segue o Código da Fé.

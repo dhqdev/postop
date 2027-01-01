@@ -1,0 +1,18 @@
+titulo: O chip é a marca da besta?
+tema: perguntas
+musica: profundo
+legenda: Todo ano um aparelho novo vira suspeito. Vamos ver o que o texto realmente destaca. 📖
+hashtags: #apocalipse #tecnologia #biblia #fe #codigodafe
+# estudio
+[=david@50x1.5.pensa; titulo:O CHIP É A *MARCA* DA BESTA?] Código de barras. Cartão. Chip. Celular. Todo ano alguém diz que *esse* é a marca da besta.
+# circuito
+[=chip@50x1.7; busca:é a marca da besta?|código de barras: já disseram / cartão de crédito: já disseram / vacina, celular, chip: já disseram] Já foram *muitos*. E nenhum deles fez alguém deixar de seguir a Jesus só por usar.
+# igreja | Apocalipse 13
+[=david@50x1.35.le; *pergaminho@84; frase:A pergunta do texto é: quem você adora?] Cristãos sérios leem o Apocalipse de jeitos *diferentes*. Mas em uma coisa o texto insiste: o assunto é adoração.
+# batalha
+[=david@50x1.35.explica; versus:Medo pergunta / o que é o chip? / quem vai me marcar?|Fé pergunta / quem é o Senhor? / a quem eu sirvo?] A marca, no texto, vem junto com *adorar* a besta. Não é um acidente no caixa do mercado.
+# luz | Efésios 4:30
+[=david@50x1.35.louvor; verso:@Ef 4:30|selados] E quem é de Jesus já tem um *selo*. Olha só.
+# estudio
+[=david@50x1.5.explica; lista:NÃO ESPALHE MEDO/ESTUDE O LIVRO INTEIRO/VIVA FIEL HOJE] Então não espalhe medo. [item+] Estude o livro inteiro, com a sua igreja. [item+] E viva *fiel* hoje. [item+]
+[david.coracao; siga:@] Apocalipse não foi escrito para dar pânico. Foi para dar *esperança*. Segue o Código da Fé.

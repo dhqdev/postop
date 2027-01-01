@@ -1,0 +1,19 @@
+titulo: O primeiro GPS era uma nuvem
+tema: historia
+musica: deserto
+legenda: Antes do mapa no celular, um povo inteiro seguia uma nuvem. ☁️🔥 Êxodo 13:21
+hashtags: #exodo #biblia #gps #fe #codigodafe
+# estudio
+[=david@31x1.35.explica; =mascote_nuvem@74x1.25.acena; titulo:O PRIMEIRO *GPS* ERA UMA NUVEM] Muito antes do mapa no celular, um povo inteiro seguia uma *nuvem*.
+# deserto | Êxodo 13
+[=moises@27x1.15.cajado; =povo@70,-12] Eles saíram do Egito e deram de cara com o *deserto*. Sem placa. Sem sinal. Para que lado a gente vai?
+# deserto | Êxodo 13:21
+[=moises@24x1.05.cima; =coluna_nuvem@70,-20x1.15; b:DE DIA, NUVEM] Deus foi na frente. De dia, uma coluna de *nuvem*. [cena deserto_noite; =moises@24x1.05.louvor; =coluna_fogo@70,-20x1.15; b:DE NOITE, FOGO] De noite, uma coluna de *fogo*. Funcionava no claro e no escuro.
+# quarto_dev
+[=david@50x1.25.explica; versus:GPS / mostra a rota toda / recalcula se eu erro|NUVEM / mostra o próximo passo / pede confiança] O GPS mostra o caminho inteiro. A nuvem mostrava só o *próximo* passo.
+# campo | Salmo 119:105
+[=david@50x1.35.le; verso:@Sl 119:105|lâmpada] {Sl 119:105}
+# noite
+[=mascote_lampada@32x1.15.anda; =david@68x1.2.anda] Repara: lâmpada para os *pés*. Não é farol para dez quilômetros. É luz para um passo de cada vez.
+# estudio
+[=david@31x1.35.joinha; =mascote_nuvem@74x1.2.festa; siga:@] Está sem saber a rota inteira? Dá o próximo *passo*. E segue o Código da Fé.

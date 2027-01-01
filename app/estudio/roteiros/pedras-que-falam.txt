@@ -1,0 +1,19 @@
+titulo: Tem uma pedra falando com você
+tema: perguntas
+musica: leve
+legenda: Chip vem de silício, silício vem da areia. E Jesus falou das pedras lá em Lucas 19:40. 🪨📱
+hashtags: #curiosidade #biblia #tecnologia #jesus #codigodafe
+# estudio
+[=david@31x1.35.cochicha; =mascote_pedra@74x1.15.acena; titulo:TEM UMA *PEDRA* FALANDO COM VOCÊ] Tem uma *pedra* falando com você agora mesmo. Ela está dentro do seu celular.
+# laboratorio
+[=mascote_chip@50x1.3.explica; fluxo:AREIA/SILÍCIO/CHIP/CELULAR] Todo celular tem um *chip*. O chip é feito de silício. E o silício vem da areia, que um dia foi rocha.
+# jerusalem | Lucas 19:40
+[=jesus@30x1.15.explica; =discipulos@72,-10x.9; b:MANDA ELES FICAREM QUIETOS!] Um dia, pediram para Jesus mandar os discípulos *calarem* a boca. Eles estavam louvando alto demais.
+# jerusalem | Lucas 19:40
+[=jesus@50x1.25.fala; verso:@Lc 19:40|pedras clamarão] {Lc 19:40}
+# igreja_hoje
+[=mascote_celular@50x1.35.louvor; fx notas] Ele não estava falando de celular, claro. Mas hoje até a *pedra* toca louvor, lê a Bíblia em voz alta e chama você para orar.
+# parque
+[=david@30x1.25.vergonha; =mascote_pedra@72x1.1.microfone; frase:Vai deixar a pedra falar sozinha?] Ia ser estranho o meu celular falar mais de Deus do que *eu*, né?
+# estudio
+[=david@50x1.5.joinha; siga:@] Então conta para *alguém* hoje o que Deus fez por você. E segue o Código da Fé.

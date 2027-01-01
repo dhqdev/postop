@@ -1,0 +1,20 @@
+titulo: Cristão pode usar inteligência artificial?
+tema: perguntas
+musica: lofi
+legenda: Não é só poder ou não poder. São três perguntas simples antes de usar. 🤖✝️
+hashtags: #ia #cristao #perguntas #fe #codigodafe
+# estudio
+[=david@32x1.3.explica; =robo@74x1.2; titulo:CRISTÃO PODE USAR *IA*?] Cristão pode usar inteligência artificial? Vou responder em um *minuto*.
+# gutenberg_oficina
+[=gutenberg@28x1.15.mostra; =prensa@72x.95; fluxo:PRENSA / RÁDIO / TV / INTERNET / IA] Toda tecnologia nova já assustou a igreja. E muitas viraram *instrumento* para anunciar o evangelho.
+# oficina
+[=martelo@50x1.6; igual:Martelo / constrói casa / constrói berço|Martelo / também machuca / depende da mão] A ferramenta é como um martelo: constrói ou *machuca*. Depende da mão e do coração.
+# estudio | 1 Coríntios 10:31
+[=david@50x1.4.le; verso:@1Co 10:31|glória] Então o princípio é esse: façam *tudo* para a glória de Deus.
+# estudio
+[=david@50x1.5.conta3; lista:É VERDADE?/FAZ BEM A ALGUÉM?/EU TERIA VERGONHA DE CONTAR?] Antes de usar, três perguntas. É *verdade*? [item+] Faz bem a alguém? [item+] Eu teria vergonha de contar como fiz? [item+]
+# escritorio
+[=estudante@30x1.15.digita; =robo@72x1.1; b:AJUDANTE, NÃO SUBSTITUTO] Usar para estudar, traduzir, criar? *Ótimo*. Para colar na prova, enganar, inventar? Aí não.
+# estudio
+[=david@50x1.5.coracao; frase:Use a ferramenta. Adore só a Deus.] A inteligência é artificial. A sua *integridade* tem que ser real.
+[david.aponta; siga:@] E você, usa para quê? Comenta aqui, e segue o Código da Fé.

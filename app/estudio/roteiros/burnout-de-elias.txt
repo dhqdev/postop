@@ -1,0 +1,19 @@
+titulo: O burnout do profeta Elias
+tema: carreira
+musica: emocao
+legenda: Elias pediu para morrer. Deus não deu bronca: deu comida e uma boa noite de sono. 🍞😴
+hashtags: #burnout #saudemental #elias #descanso #codigodafe
+# escritorio
+[=david@27x1.2.fala; =ansiosa@72x1.15.digita; notif:Chefe|É para hoje!; titulo:TEM *BURNOUT* NA BÍBLIA] Você sabia que um dos maiores profetas da Bíblia teve algo muito parecido com um *burnout*?
+# monte | 1 Reis 18
+[=elias@32x1.2.louvor; =altar@70x1.1; fx fogo; b:O DIA MAIS GLORIOSO] Elias tinha acabado de viver o dia mais *glorioso* da vida dele. Fogo do céu e tudo!
+# deserto | 1 Reis 19
+[=elias@50x1.25.sentatriste; =arbusto@74x1.3; frase:Já basta. Tira a minha vida.] No dia seguinte, sozinho no deserto, ele pediu para *morrer*. Esgotado.
+# deserto_noite | 1 Reis 19:5
+[=elias@40x1.2.dorme; =anjo@72x1.1.oferece:pao; *jarro_agua@88; verso:@1Rs 19:5|coma] E o que Deus fez? Não deu sermão. Mandou um anjo com pão quentinho, água e... mais *sono*.
+# caverna | 1 Reis 19:12
+[=elias@50x1.3.sente; =luz@74,40x1.2; b:UMA VOZ MANSA E SUAVE] Só depois que ele comeu e dormiu, Deus conversou. E não foi gritando. Foi *baixinho*.
+# estudio
+[=david@50x1.5.explica; fluxo:DORMIR / COMER / CONVERSAR / RECOMEÇAR] Às vezes a coisa mais *espiritual* que você pode fazer hoje é dormir.
+[david.coracao; frase:Precisa de ajuda? CVV 188, 24 horas e grátis.] E se a dor estiver grande demais, *não* fica sozinho. Procura um médico, seu pastor, ou liga 188.
+[david.acena; siga:@] Compartilha com quem anda cansado. E segue o Código da Fé.

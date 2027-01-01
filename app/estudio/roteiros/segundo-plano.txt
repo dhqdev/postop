@@ -1,0 +1,20 @@
+titulo: Ansiedade é um processo em segundo plano
+tema: devocional
+musica: piano
+legenda: Ela gasta a sua bateria mesmo com a tela apagada. Hoje, entrega esse processo para Deus. 🔋
+hashtags: #ansiedade #devocional #filipenses #fe #codigodafe
+# quarto_dev
+[=david@50x1.4.cansado; *bateria@80x1.2; titulo:POR QUE VOCÊ ACORDA *CANSADO*?] Você dormiu oito horas e acordou com a bateria no *vermelho*. Sabe por quê?
+# codigo_chuva
+[=david@50x1.25.pensa; terminal:$ listar processos / medo_do_futuro   40% / conta_do_mês     35% / conversa_antiga  20%] Porque tem processo rodando em segundo plano. Medo do futuro. A conta do mês. Aquela *conversa*.
+# rede
+[=ansiosa@50x1.35.triste; barra:Energia gasta com preocupação|95] A tela está apagada, mas a cabeça continua *trabalhando*. Isso é a ansiedade.
+# manha | Filipenses 4:6
+[=david@50x1.35.ora; verso:@Fp 4:6|oração] E Paulo ensina o comando: em vez de guardar, *apresenta* para Deus.
+# estudio
+[=david@50x1.5.explica; codigo:entrega.sh|encerrar medo_do_futuro / enviar conta_do_mês --para Deus / agradecer --por hoje] É dar nome para cada coisa. Entregar *uma por uma*. E agradecer pelo que já deu certo.
+# campo | Filipenses 4:7
+[=david@36x1.25.sente; *bateria_cheia@76x1.3; verso:@Fp 4:7|paz] E o resultado não é ter todas as respostas. É ter *paz*.
+# estudio
+[=david@50x1.5.coracao; frase:Entregar também é produtividade.] Escreve aqui embaixo o que você está entregando hoje. Só uma *palavra*.
+[david.acena; siga:@] Eu vou ler e orar. Segue o Código da Fé.

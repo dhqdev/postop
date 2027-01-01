@@ -1,6 +1,8 @@
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+# o ateliê roda dentro do Blender (bpy), fora do servidor, e segue o estilo compacto dele
+extend-exclude = ["atelie3d"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B"]

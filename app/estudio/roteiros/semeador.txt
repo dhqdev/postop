@@ -1,0 +1,20 @@
+titulo: A mesma semente, quatro servidores
+tema: parabolas
+musica: jardim
+legenda: O código era perfeito nos quatro servidores. O que mudou foi o ambiente. Qual é o seu hoje? 🌱
+hashtags: #parabolas #semeador #fe #devops #codigodafe
+# estudio
+[=david@50x1.5.conta4; titulo:FUNCIONA NA MINHA *MÁQUINA*!] Todo programador já disse isso: funciona na *minha* máquina. O problema não era o código. Era o ambiente.
+# campo | Mateus 13
+[=semeador@26x1.15.lanca+feliz; *semente@60x1.2; terminal:$ instalar semente / 4 servidores encontrados] Jesus contou de um homem que saiu semeando. A mesma *semente*, em quatro terrenos.
+# estrada
+[=corvo@58,58x1.1; =corvo#2@74,62; erro:SERVIDOR 1|sem conexão com o solo] O primeiro foi o caminho. Terra dura. A semente nem entrou, e os pássaros *levaram*.
+# deserto
+[=broto@50x1.6; =pedra@30; =pedra#2@70; =sol@80,18; erro:SERVIDOR 2|memória insuficiente: sem raiz] O segundo foi a pedra. Brotou rápido, mas sem *raiz*. Veio o sol e secou.
+# campo_seco
+[=broto@50x1.5; =espinheiro@30x1.1; =espinheiro#2@70x1.1; erro:SERVIDOR 3|processos demais em segundo plano] O terceiro tinha espinhos. A palavra foi sufocada pelas *preocupações* e pelo dinheiro.
+# trigal | Mateus 13:8
+[=trigo@28x1.3; =trigo#2@50x1.5; =trigo#3@72x1.3; ok:SERVIDOR 4|rodando: 30, 60, 100 vezes mais; fx folhas] E o quarto era terra *boa*. Deu trinta, sessenta, cem vezes mais!
+# estudio
+[=david@50x1.5.explica; versus:Semente / sempre a mesma / sempre perfeita|Coração / eu cuido / eu preparo] A semente é a mesma para todo mundo. O que muda é o *terreno*.
+[david.pensa; siga:@] Qual servidor é o seu coração hoje? Responde aqui embaixo, e segue o Código da Fé.

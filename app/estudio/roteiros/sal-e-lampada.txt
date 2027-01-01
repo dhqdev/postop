@@ -1,0 +1,19 @@
+titulo: O sal e a lâmpada entraram na cozinha
+tema: devocional
+musica: jardim
+legenda: Ninguém elogia o sal. A gente elogia a comida. 🧂💡 Mateus 5:13-14
+hashtags: #saldaterra #luzdomundo #devocional #jesus #codigodafe
+# cozinha
+[=david@50x1.25.explica; =mascote_sal@20x1.1.acena; =mascote_lampada@81x1.1.acena; titulo:O SAL E A *LÂMPADA*] O sal e a lâmpada entraram na cozinha. Parece piada, mas é *Bíblia*.
+# cozinha
+[=mascote_sal@32x1.25.triste; =panela@72x1.3; fala mascote_sal:NINGUÉM ME VÊ] O sal reclamou: ninguém me *elogia*! Verdade. Ninguém fala "que sal gostoso". A gente fala: que comida boa!
+# casa_noite
+[=mascote_lampada@50x1.4.ideia; fx luz; b:ELA NÃO APARECE. ELA MOSTRA.] E ninguém fica olhando para a lâmpada. A gente olha para o que ela *ilumina*.
+# montes | Mateus 5:14
+[=jesus@50x1.25.explica; verso:@Mt 5:14|luz do mundo] Aí Jesus olha para gente comum e diz: vocês são o *sal* da terra. Vocês são a luz do mundo.
+# rede
+[=mascote_celular@50x1.15.grava; versus:APARECER / olha para mim / conta os likes|ILUMINAR / olha para Deus / ajuda alguém] A rede social ensina a *aparecer*. Jesus ensina a iluminar.
+# estudio
+[=david@50x1.3.conta; lista:RESPONDA COM CALMA/ELOGIE ALGUÉM/COMPARTILHE O QUE FAZ BEM] Então, online, hoje: responda com *calma*. [item+] Elogie alguém. [item+] E compartilhe o que faz bem. [item+]
+# estudio
+[=david@31x1.35.joinha; =mascote_lampada@74x1.15.festa; siga:@] Manda este vídeo para alguém que é *luz* na sua vida. E segue o Código da Fé.

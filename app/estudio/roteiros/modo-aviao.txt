@@ -1,0 +1,19 @@
+titulo: Jesus desligava as notificações
+tema: vida_digital
+musica: lofi
+legenda: Se até Jesus saía para descansar, você também pode colocar o celular em modo avião. ✈️📵
+hashtags: #descanso #ansiedade #jesus #vidadigital #codigodafe
+# quarto_dev
+[=david@50x1.45.celular; titulo:JESUS *DESLIGAVA* AS NOTIFICAÇÕES; notif:Trabalho|Consegue ver isso agora?] Plim! Plim! Plim! Você também *acorda* e já pega o celular?
+# rede
+[=ansiosa@50x1.4.cansado; notif:Grupo|247 mensagens novas; =celular_alerta@22; =celular_chat@80; conta:247|avisos hoje] Mensagem, cobrança, vídeo, notícia. A cabeça fica com cem abas *abertas*.
+# mar | Marcos 6:31
+[=jesus@30x1.1.explica; =discipulos@72,-10x.9; b:ERA TANTA GENTE QUE NÃO DAVA NEM PARA COMER] Agora imagina Jesus. Era tanta gente chegando que eles não tinham tempo nem para *comer*.
+# montes | Marcos 6:31
+[=jesus@50x1.25.senta; verso:@Mc 6:31|descansem] E o que ele disse para os amigos? *Venham* para um lugar deserto, e descansem um pouco.
+# estudio
+[=david@50x1.5.explica; frase:Descanso não é preguiça. É obediência.] Olha que lindo. Jesus tinha a missão mais *urgente* do mundo. E mesmo assim, parava.
+# noite
+[=david@34x1.2.dorme; *celular@76x.9; lista:CELULAR FORA DO QUARTO/PRIMEIRO A BÍBLIA, DEPOIS A TELA/UM DIA SEM REDE POR SEMANA] Então testa comigo esta semana. Celular dorme fora do quarto. [item+] Bíblia antes da tela. [item+] E um dia sem rede social. [item+]
+# estudio
+[=david@50x1.5.joinha; siga:@] Conta aqui qual dos três é o mais *difícil* para você. E segue o Código da Fé, mas depois larga o celular!

@@ -1,6 +1,6 @@
 """Configurações editáveis pela tela "Configurações" (guardadas no Postgres).
 
-Campos secretos (API key, tokens, client secret, cookies) são criptografados com
+Campos secretos (API keys, tokens, client secret) são criptografados com
 uma chave derivada de SECRET_KEY. Se você trocar SECRET_KEY, precisará salvar
 esses campos de novo.
 """
@@ -31,6 +31,31 @@ class Field:
 
 
 FIELDS: tuple[Field, ...] = (
+    # --- Canal ---
+    Field("channel_name", "Nome do canal", "Código da Fé", group="canal"),
+    Field(
+        "channel_handle",
+        "@ do TikTok",
+        "@codigodafe",
+        group="canal",
+        help="Aparece no convite para seguir, no fim de cada vídeo.",
+    ),
+    Field(
+        "timezone",
+        "Fuso horário",
+        "America/Sao_Paulo",
+        group="canal",
+        help="Usado nos horários do piloto automático e nos gráficos de custo.",
+    ),
+    Field(
+        "links_on",
+        "Página pública de links (/links)",
+        "nao",
+        group="canal",
+        kind="select",
+        options=("nao", "sim"),
+        help="Uma página simples com os seus produtos ativos, para colocar na bio do TikTok. Só os produtos aparecem.",
+    ),
     # --- OpenRouter ---
     Field(
         "openrouter_api_key",
@@ -42,10 +67,10 @@ FIELDS: tuple[Field, ...] = (
     ),
     Field(
         "text_model",
-        "Modelo de texto (escolher cortes / roteiro do vídeo 3D)",
+        "Modelo de texto (roteiros e ideias)",
         "google/gemini-2.5-flash-lite",
         group="openrouter",
-        help="Barato (US$ 0,10/0,40 por milhão de tokens) e bom com JSON. Para zero custo use openrouter/free.",
+        help="Barato (US$ 0,10/0,40 por milhão de tokens): um roteiro sai por cerca de R$ 0,01.",
     ),
     Field(
         "text_fallback_model",
@@ -54,53 +79,122 @@ FIELDS: tuple[Field, ...] = (
         group="openrouter",
         help="Usado se o principal falhar. 'openrouter/free' sorteia um modelo grátis (50 pedidos/dia sem créditos).",
     ),
-    # --- Vídeo / legendas ---
     Field(
-        "whisper_model",
-        "Modelo de transcrição (local, grátis)",
-        "small",
-        group="video",
+        "image_model",
+        "Modelo de imagem (só no visual 3D com IA)",
+        "bytedance-seed/seedream-4.5",
+        group="openrouter",
+        help="Os preços de cada um estão na aba Custos.",
+    ),
+    Field(
+        "video_model",
+        "Modelo de vídeo (só no 3D com IA em vídeo)",
+        "google/veo-3.1-lite",
+        group="openrouter",
+        help="Cobrado por segundo. A narração e a trilha são sempre do sistema, sem custo.",
+    ),
+    # --- Custos ---
+    Field(
+        "budget_brl",
+        "Teto de gasto por mês (R$)",
+        "50",
+        group="custos",
+        kind="number",
+        help="Quando o mês chega nesse valor, nada mais é gerado com IA. 0 = sem teto.",
+    ),
+    Field("usd_brl", "Cotação do dólar (R$)", "5.73", group="custos", kind="number"),
+    Field(
+        "usd_taxas",
+        "Taxas sobre o dólar (%)",
+        "9",
+        group="custos",
+        kind="number",
+        help="IOF do cartão internacional (3,5%) mais a taxa do OpenRouter na compra de créditos (5,5%).",
+    ),
+    # --- Gravação ---
+    Field(
+        "video_size",
+        "Tamanho do vídeo",
+        "cheio",
+        group="gravacao",
         kind="select",
-        options=("tiny", "base", "small", "medium", "turbo"),
-        help="Roda no servidor, sem custo. 'small' é o equilíbrio para português; 'turbo' (large-v3-turbo) "
-        "é o mais preciso, mas pede ~2 GB de RAM e é bem mais lento em CPU.",
+        options=("cheio", "leve"),
+        help="cheio = 1080x1920. leve = 720x1280, grava em cerca de metade do tempo.",
     ),
     Field(
-        "whisper_language",
-        "Idioma do áudio",
-        "pt",
-        group="video",
-        help="Código do idioma (pt, en, es...) ou 'auto'.",
-    ),
-    Field(
-        "subtitle_style",
-        "Estilo da legenda",
-        "highlight",
-        group="video",
+        "formato",
+        "Formato dos personagens (visual Papel)",
+        "variado",
+        group="gravacao",
         kind="select",
-        options=("highlight", "simple", "none"),
-        help="highlight = palavra atual em amarelo (estilo TikTok).",
+        options=("variado", "cabecao", "palito", "tesoura", "pixel", "sombra", "classico"),
+        help="O padrão dos vídeos novos. Dá para trocar em cada vídeo, vendo como fica.",
     ),
-    Field("subtitle_color", "Cor de destaque (hex)", "#FFE14D", group="video"),
     Field(
-        "youtube_cookies",
-        "Cookies do YouTube (cookies.txt)",
-        secret=True,
-        group="video",
-        kind="textarea",
-        help="Opcional. Cole o cookies.txt se o YouTube bloquear downloads do servidor.",
+        "passagens",
+        "Passagens entre cenas",
+        "variadas",
+        group="gravacao",
+        kind="select",
+        options=("variadas", "pagina", "corte"),
+    ),
+    Field("camera", "Câmera", "viva", group="gravacao", kind="select", options=("viva", "parada")),
+    Field(
+        "voice",
+        "Voz do canal",
+        "pm_alex",
+        group="gravacao",
+        kind="select",
+        options=("pm_alex", "pm_santa", "pf_dora"),
+        help="Vozes locais, sem custo. Você também pode gravar com a sua voz em cada vídeo.",
+    ),
+    Field("voice_speed", "Velocidade da voz", "1.05", group="gravacao", kind="number"),
+    Field(
+        "render_cores",
+        "Núcleos usados para gravar",
+        "1",
+        group="gravacao",
+        kind="select",
+        options=("1", "2"),
+        help="1 deixa a VM livre para os seus outros sistemas. 2 grava mais rápido.",
+    ),
+    Field(
+        "quiet_hours",
+        "Horário de silêncio",
+        "",
+        group="gravacao",
+        help="Horas em que a VM não grava, por exemplo 09-18. Vazio = grava quando precisar.",
+    ),
+    Field(
+        "keep_days",
+        "Apagar vídeos antigos depois de (dias)",
+        "0",
+        group="gravacao",
+        kind="number",
+        help="Só apaga vídeos já postados. 0 = nunca apaga.",
     ),
     # --- TikTok ---
+    Field(
+        "publisher",
+        "Como publicar",
+        "rascunho",
+        group="tiktok",
+        kind="select",
+        options=("rascunho", "direto", "upload_post", "nao"),
+        help="rascunho = chega no app do TikTok e você toca em publicar. direto = posta sozinho pela API oficial "
+        "(o TikTok só libera posts públicos para apps auditados). upload_post = posta sozinho pelo serviço pago "
+        "Upload-Post. nao = só guarda o vídeo aqui.",
+    ),
     Field("tiktok_client_key", "TikTok Client Key", group="tiktok"),
     Field("tiktok_client_secret", "TikTok Client Secret", secret=True, group="tiktok", kind="password"),
     Field(
         "tiktok_default_mode",
         "Modo de envio padrão",
-        "direct",
+        "inbox",
         group="tiktok",
         kind="select",
         options=("direct", "inbox"),
-        help="direct = publica direto; inbox = vai para rascunhos/notificações do app do TikTok.",
+        help="Usado ao postar pela lista de vídeos. direct = publica direto; inbox = vai para os rascunhos do app.",
     ),
     Field(
         "tiktok_default_privacy",
@@ -112,11 +206,25 @@ FIELDS: tuple[Field, ...] = (
         help="Usada nos posts automáticos. Enquanto o app não for aprovado pelo TikTok, só SELF_ONLY funciona "
         "(e a conta do TikTok precisa estar privada).",
     ),
+    Field(
+        "upload_post_key",
+        "Upload-Post API key",
+        secret=True,
+        group="tiktok",
+        kind="password",
+        help="Opcional. Serviço de terceiros, pago, que publica no TikTok com um app já aprovado.",
+    ),
+    Field(
+        "upload_post_user",
+        "Upload-Post: nome do perfil",
+        group="tiktok",
+        help="O perfil criado lá dentro, com o seu TikTok conectado.",
+    ),
 )
 
 # Chaves internas (não aparecem no formulário)
 INTERNAL_SECRET_KEYS = {"tiktok_access_token", "tiktok_refresh_token"}
-INTERNAL_KEYS = INTERNAL_SECRET_KEYS | {
+TIKTOK_KEYS = INTERNAL_SECRET_KEYS | {
     "tiktok_open_id",
     "tiktok_expires_at",
     "tiktok_refresh_expires_at",
@@ -125,12 +233,14 @@ INTERNAL_KEYS = INTERNAL_SECRET_KEYS | {
     "tiktok_avatar_url",
     "tiktok_username",
 }
+# Guardados em JSON pelas abas Piloto, Personagem, Temas e Custos
+INTERNAL_KEYS = TIKTOK_KEYS | {"piloto", "personagem", "temas_off", "precos", "ritmo"}
 
 FIELD_MAP = {f.key: f for f in FIELDS}
 
 # Modelos que saíram do OpenRouter -> substituto. Vale também para valores já salvos.
 RETIRED_MODELS: dict[str, str] = {}
-MODEL_KEYS = {"text_model", "text_fallback_model"}
+MODEL_KEYS = {"text_model", "text_fallback_model", "image_model", "video_model"}
 
 
 def _fernet() -> Fernet:

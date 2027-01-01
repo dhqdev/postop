@@ -1,5 +1,10 @@
 # syntax=docker/dockerfile:1.7
-FROM denoland/deno:bin AS deno
+
+# Motor dos vídeos: o Node e a biblioteca de desenho (já compilada para amd64 e arm64)
+FROM node:22-bookworm-slim AS motor
+WORKDIR /motor
+COPY app/estudio/package.json app/estudio/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 
 FROM python:3.12-slim-bookworm
 
@@ -9,35 +14,27 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     APP_VERSION=${APP_VERSION} \
     DATA_DIR=/data \
-    HF_HOME=/data/models/hf \
     TZ=America/Sao_Paulo
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core fontconfig ca-certificates tzdata curl \
+ && apt-get install -y --no-install-recommends ffmpeg libatomic1 ca-certificates tzdata curl \
  && rm -rf /var/lib/apt/lists/*
 
-# Fonte das legendas (Montserrat ExtraBold, licença OFL). Se o download falhar, o libass usa DejaVu.
-RUN mkdir -p /usr/share/fonts/truetype/montserrat \
- && (curl -fsSL -o /usr/share/fonts/truetype/montserrat/Montserrat-ExtraBold.ttf \
-      https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-ExtraBold.ttf \
-     || echo "aviso: fonte Montserrat não baixada") \
- && fc-cache -f
-
-# Deno: runtime JS que o yt-dlp usa para resolver o player do YouTube
-COPY --from=deno /deno /usr/local/bin/deno
+COPY --from=motor /usr/local/bin/node /usr/local/bin/node
 
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 COPY app ./app
+COPY --from=motor /motor/node_modules ./app/estudio/node_modules
 COPY VERSION ./VERSION
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
  && useradd -u 1000 -m -s /bin/bash postop \
- && mkdir -p /data/media /data/work /data/models /data/uploads \
- && chown -R postop:postop /data /app
+ && mkdir -p /data/media /data/work /data/models /data/uploads /data/musicas \
+ && chown -R postop:postop /data
 
 USER postop
 VOLUME ["/data"]

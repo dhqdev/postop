@@ -1,34 +1,36 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-v="{{v}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#09090b">
-  <title>PostOp · Vídeos para TikTok</title>
+  <meta name="theme-color" content="#0d0a17">
+  <meta name="robots" content="noindex">
+  <title>PostOp · Código da Fé</title>
   <link rel="icon" href="/static/favicon.svg?v={{v}}" type="image/svg+xml">
   <link rel="icon" href="/static/favicon-32.png?v={{v}}" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={{v}}">
   <link rel="manifest" href="/static/manifest.webmanifest?v={{v}}">
+  <link rel="preload" href="/static/estudio/letras/baloo-2-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/styles.css?v={{v}}">
 </head>
 <body>
   <!-- Login -->
   <section id="login" class="login hidden">
     <form id="login-form" class="login-card">
-      <div class="login-brand"><img class="logo lg" src="/static/logo.svg?v={{v}}" alt=""><span>Post<b>Op</b></span></div>
+      <div class="brand grande"><img class="logo" src="/static/logo.svg?v={{v}}" alt=""><span class="marca">Post<b>Op</b><small>Código da Fé</small></span></div>
       <h1>Entrar</h1>
-      <p class="muted">Crie vídeos verticais e poste no TikTok.</p>
+      <p class="muted">Fé e tecnologia, do roteiro ao TikTok.</p>
       <label>Usuário<input name="username" autocomplete="username" required></label>
       <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
-      <button class="btn primary block" type="submit">Entrar</button>
+      <button class="btn primary block lg" type="submit">Entrar</button>
       <p id="login-error" class="error" role="alert"></p>
     </form>
   </section>
 
-  <!-- App -->
+  <!-- Painel -->
   <div id="app" class="layout hidden">
     <aside class="sidebar">
-      <a class="brand" href="#/" aria-label="PostOp, início"><img class="logo" src="/static/logo.svg?v={{v}}" alt=""><span>Post<b>Op</b></span></a>
+      <a class="brand" href="#/" aria-label="PostOp, início"><img class="logo" src="/static/logo.svg?v={{v}}" alt=""><span class="marca">Post<b>Op</b><small data-canal>Código da Fé</small></span></a>
       <nav id="nav" aria-label="Principal"></nav>
       <div class="sidebar-foot">
         <div id="health" class="health"></div>
@@ -39,15 +41,28 @@
       </div>
     </aside>
     <header class="topbar">
-      <a class="brand" href="#/" aria-label="PostOp, início"><img class="logo" src="/static/logo.svg?v={{v}}" alt=""><span>Post<b>Op</b></span></a>
+      <a class="brand" href="#/" aria-label="PostOp, início"><img class="logo" src="/static/logo.svg?v={{v}}" alt=""><span class="marca">Post<b>Op</b><small data-canal>Código da Fé</small></span></a>
       <div class="topbar-actions" id="topbar-actions"></div>
     </header>
     <main id="view" class="main" tabindex="-1"></main>
     <nav id="tabbar" class="tabbar" aria-label="Atalhos"></nav>
   </div>
 
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-box" id="modal-box"></div></div>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-t"><div class="modal-box" id="modal-box"></div></div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script src="/static/app.js?v={{v}}"></script>
+  <script src="/static/js/base.js?v={{v}}"></script>
+  <script src="/static/js/palco.js?v={{v}}"></script>
+  <script src="/static/js/acervo.js?v={{v}}"></script>
+  <script src="/static/js/criar.js?v={{v}}"></script>
+  <script src="/static/js/inicio.js?v={{v}}"></script>
+  <script src="/static/js/videos.js?v={{v}}"></script>
+  <script src="/static/js/piloto.js?v={{v}}"></script>
+  <script src="/static/js/temas.js?v={{v}}"></script>
+  <script src="/static/js/personagem.js?v={{v}}"></script>
+  <script src="/static/js/produtos.js?v={{v}}"></script>
+  <script src="/static/js/custos.js?v={{v}}"></script>
+  <script src="/static/js/tiktok.js?v={{v}}"></script>
+  <script src="/static/js/ajustes.js?v={{v}}"></script>
+  <script src="/static/js/liga.js?v={{v}}"></script>
 </body>
 </html>

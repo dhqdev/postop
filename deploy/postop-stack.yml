@@ -3,10 +3,10 @@
 #
 # Tudo é próprio desta stack e não depende de nada que já roda na VPS:
 #   - postop_web     painel + API (porta 8000, publicado pelo Traefik)
-#   - postop_worker  fila de vídeos (YouTube, 3D, posts no TikTok)
+#   - postop_worker  grava os vídeos, um por vez, e posta no TikTok
 #   - postop_db      Postgres 16 só do PostOp (NÃO usa o postgres_postgres)
 #   - rede interna   postop_internal (o banco não fica exposto na network_public)
-#   - volumes        postop_data (vídeos/modelos) e postop_pgdata (banco)
+#   - volumes        postop_data (vídeos, voz e modelos) e postop_pgdata (banco)
 # Redis não é necessário: a fila do worker fica no próprio Postgres.
 #
 # Da VPS só é usado o Traefik (rede network_public, entrypoint websecure,
@@ -37,7 +37,7 @@ x-env: &env
   DATABASE_URL: postgresql://postop:SENHA_DO_POSTGRES@postop-db:5432/postop       # <<< TROQUE SENHA_DO_POSTGRES
   # --- Outros ---
   DATA_DIR: /data
-  API_WORKERS: "2"
+  API_WORKERS: "1"   # um processo basta para uma pessoa e economiza memória
 
 services:
   web:
@@ -61,6 +61,9 @@ services:
       update_config:
         order: start-first
         failure_action: rollback
+      resources:
+        limits:
+          memory: 768M
       labels:
         # --- Configuração do Traefik ---
         - "traefik.enable=true"
@@ -85,7 +88,7 @@ services:
     stop_grace_period: 2m
     deploy:
       mode: replicated
-      replicas: 1   # um vídeo por vez (ffmpeg/Whisper usam bastante CPU)
+      replicas: 1   # um vídeo por vez
       placement:
         constraints:
           - node.role == manager
@@ -94,7 +97,8 @@ services:
         delay: 10s
       resources:
         limits:
-          memory: 6G
+          memory: 2G      # a gravação já roda em prioridade baixa; isto é só o cinto de segurança
+          cpus: "1.5"     # nunca toma os 2 núcleos da VM inteira
 
   db:
     image: postgres:16-alpine

@@ -1,0 +1,19 @@
+titulo: Leram a Bíblia em volta da Lua
+tema: historia
+musica: ceu
+legenda: Véspera de Natal de 1968. Três astronautas, a Lua na janela e Gênesis 1 na mão. 🌕
+hashtags: #apollo8 #espaco #genesis #natal #codigodafe
+# lua_chao
+[=david@50x1.4.explica; ~foguete@82,47x.6; titulo:LERAM A BÍBLIA EM VOLTA DA *LUA*] Uma das maiores plateias da história, uma nave em volta da *Lua*, e eles escolheram ler... a Bíblia.
+# cosmos
+[=foguete@50,-120x1.3; conta:1968|véspera de Natal; ~lua@80,46x.8] Era véspera de Natal de 1968. A Apollo 8 foi a primeira a levar *gente* até a órbita da Lua.
+# sala
+[=familia_hoje@40x1; =tv@78x1.1; b:CENTENAS DE MILHÕES ASSISTINDO] Centenas de *milhões* de pessoas estavam com a TV e o rádio ligados. O que dizer numa hora dessas?
+# lua_chao | Gênesis 1:1
+[=globo_terra@50,47x1.3; verso:@Gn 1:1|princípio] Então os três astronautas leram, um por vez, o começo do *Gênesis*.
+# cosmos
+[=david@50x1.3.louvor; ~globo_terra@82,46x.6; frase:Quanto mais longe, mais claro.] Eles tinham a tecnologia mais *moderna* da época. E, olhando a Terra pequenininha, lembraram do Criador.
+# noite | Salmo 19:1
+[=david@50x1.4.cima; verso:@Sl 19:1|glória] {Sl 19:1}
+# estudio
+[=david@50x1.5.fala; siga:@] Ciência e fé, *juntas*, na mesma janela. Se você gosta das duas, seu lugar é aqui. Segue o Código da Fé.

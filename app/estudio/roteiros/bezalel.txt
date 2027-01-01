@@ -1,0 +1,18 @@
+titulo: O criativo que Deus chamou pelo nome
+tema: herois
+musica: graca
+legenda: Antes de falar de pregador, a Bíblia fala de um artesão cheio do Espírito. Seu talento também é ministério. 🛠️
+hashtags: #bezalel #talento #criatividade #fe #codigodafe
+# estudio
+[=david@50x1.5.explica; titulo:O CRIATIVO QUE DEUS *CHAMOU*] Você acha que Deus só usa quem *prega*? Então deixa eu te apresentar o Bezalel.
+# sinai | Êxodo 31
+[=moises@28x1.15.explica; =bezalel@70x1.2; b:CHAMADO PELO NOME] Deus precisava de alguém para construir o lugar de adoração. E chamou um *artesão*. Pelo nome!
+# oficina | Êxodo 31:3
+[=bezalel@50x1.3.martela; verso:@Êx 31:3|Espírito] E encheu esse homem do quê? Do *Espírito* de Deus. Para criar!
+# oficina
+[=bezalel@26x1.15.mostra; =aoliabe@78x1.1; *candelabro@52x1; lista:OURO E MADEIRA/TECIDO E BORDADO/ENSINAR OUTROS] Trabalhar com ouro e madeira. [item+] Com tecido. [item+] E *ensinar* os outros. [item+]
+# escritorio
+[=designer@24x1.1.digita; =dev@52x1.1.digita; =musico@80x1.1; b:DESIGN, CÓDIGO, MÚSICA, VÍDEO...] Hoje, o Bezalel talvez fosse designer. Programador. *Editor* de vídeo. Quem sabe, você.
+# estudio
+[=david@50x1.5.coracao; frase:Seu talento também é adoração.] Ninguém precisa largar o computador para servir a Deus. Pode servir *com* ele.
+[david.aponta; siga:@] Qual talento Deus colocou na sua mão? Conta aqui. E segue o Código da Fé.

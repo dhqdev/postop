@@ -31,10 +31,11 @@ COPY --from=motor /motor/node_modules ./app/estudio/node_modules
 COPY VERSION ./VERSION
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
+# /data vai vazia: com subpastas, painel e worker disputam a primeira cópia para o volume novo e um deles falha
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
  && useradd -u 1000 -m -s /bin/bash postop \
- && mkdir -p /data/media /data/work /data/models /data/uploads /data/musicas \
- && chown -R postop:postop /data
+ && mkdir /data \
+ && chown postop:postop /data
 
 USER postop
 VOLUME ["/data"]

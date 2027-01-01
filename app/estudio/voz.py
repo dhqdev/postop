@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import uuid
 import wave
 from collections.abc import Callable
 from pathlib import Path
@@ -186,7 +188,8 @@ def narra(
         if not a.is_file()
     ]
     if faltam:
-        pedido = pasta / "pedido.json"
+        # nome próprio: duas narrações podem andar juntas na mesma pasta
+        pedido = pasta / f"pedido-{uuid.uuid4().hex[:10]}.json"
         pedido.write_text(
             json.dumps({"voz": voz, "velocidade": velocidade, "nucleos": nucleos, "falas": faltam}), "utf-8"
         )
@@ -228,8 +231,6 @@ def _processo(pedido: Path) -> None:
     diz = lambda o: print(json.dumps(o, ensure_ascii=False), flush=True)  # noqa: E731
     p = json.loads(pedido.read_text("utf-8"))
     try:
-        import os
-
         os.environ.setdefault("OMP_NUM_THREADS", str(p.get("nucleos") or 2))
         try:
             os.nice(8)
@@ -242,7 +243,7 @@ def _processo(pedido: Path) -> None:
             audio, taxa = n.say(f["texto"])
             if not len(audio):
                 raise VozErro(f"a voz não conseguiu ler: {f['texto'][:60]}")
-            tmp = Path(f["arquivo"] + ".tmp")
+            tmp = Path(f"{f['arquivo']}.{os.getpid()}.tmp")
             grava_wav(tmp, audio, taxa)
             tmp.replace(f["arquivo"])
             diz({"feitas": i})

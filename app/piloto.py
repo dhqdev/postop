@@ -363,6 +363,11 @@ def faxina(agora: datetime | None = None) -> dict:
         if p.stat().st_mtime < velho:
             p.unlink(missing_ok=True)
             r["falas"] += 1
+    # pedidos de narração que ficaram para trás quando a VM reiniciou no meio
+    for p in [*(config.data_dir / "falas").glob("pedido-*.json"), *(config.data_dir / "falas").glob("*.tmp")]:
+        if p.stat().st_mtime < time.time() - 86400:
+            p.unlink(missing_ok=True)
+            r["sobras"] += 1
     with session_scope() as s:
         rodando = {f"job_{i}" for (i,) in s.execute(select(Job.id).where(Job.status == "running"))}
         for p in config.work_dir.glob("job_*"):

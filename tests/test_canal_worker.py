@@ -134,6 +134,51 @@ def test_nenhum_formato_de_personagem_e_igual_a_outro():
     assert min(pares.values()) > 0.06, sorted(pares.items(), key=lambda p: p[1])[:3]
 
 
+ROUPA_E_PELE = """
+const P = require('./palco.js').abre(), perto = [];
+const rgb = c => { const n = parseInt(P.cor(c).slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+for (const [nome, rec] of Object.entries(P.GENTE)) {
+  const r = P.montaGente(P.receita(rec), 1); if (r.mascara || ['pele', 'folhas'].includes(r.tipo)) continue;
+  const a = rgb(r.roupa), b = rgb(r.corPele); if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 36) perto.push(nome);
+}
+console.log(JSON.stringify(perto));
+"""
+
+LUZ_NA_SOMBRA = """
+const { abre } = require('./palco.js');
+(async () => {
+  const P = abre(), r = {}; P.escala(.5);
+  for (const coisa of ['fogueira', 'pedra']) {
+    const q = await P.prepara({ ref: 'x-3', passo: 3, look: 'papel', fundo: 'noite', etiqueta: '', op: { formato: 'sombra', camera: 'parada', legendas: false }, roteiro: `[=${coisa}@50x2] Oi, gente, tudo bem?` });
+    q.quadro(1); const d = q.canvas.getContext('2d').getImageData(150, 370, 60, 70).data; let claro = 0;
+    for (let i = 0; i < d.length; i += 4) claro = Math.max(claro, d[i] + d[i + 1] + d[i + 2]);
+    let escuro = 765; for (let i = 0; i < d.length; i += 4) escuro = Math.min(escuro, d[i] + d[i + 1] + d[i + 2]);
+    r[coisa] = [escuro, claro];
+  }
+  console.log(JSON.stringify(r));
+})();
+"""
+
+
+def _no_motor(codigo: str):
+    r = subprocess.run(
+        [filme.node(), "-e", codigo], cwd=filme.AQUI, capture_output=True, text=True, timeout=120, check=True
+    )
+    return json.loads(r.stdout)
+
+
+@precisa_motor
+def test_ninguem_tem_roupa_da_cor_da_pele():
+    assert _no_motor(ROUPA_E_PELE) == []
+
+
+@precisa_motor
+def test_no_teatro_de_sombras_o_fogo_fica_aceso():
+    r = _no_motor(LUZ_NA_SOMBRA)
+    assert r["pedra"][0] < 150, r  # a pedra é só a silhueta escura
+    assert r["fogueira"][1] > 500, r  # o fogo continua com a cor dele
+
+
 @precisa_motor
 def test_grava_do_roteiro_ao_mp4():
     eid = _episodio()
@@ -475,6 +520,46 @@ def test_geradores_antigos_foram_aposentados():
     assert j["status"] == "error" and "aposentado" in j["error"]
 
 
+def test_duas_narracoes_ao_mesmo_tempo_nao_se_atrapalham(monkeypatch, tmp_path):
+    """Cada narração tem o próprio pedido: com um arquivo só, a segunda apagava o texto da primeira."""
+    import sys
+    import threading
+
+    from app.estudio import voz
+
+    # no lugar da voz de verdade: espera as duas começarem, lê o pedido e grava um wav por fala
+    falso = tmp_path / "voz_falsa.py"
+    falso.write_text(
+        "import json, sys, time, wave, pathlib\n"
+        "pedido = pathlib.Path(sys.argv[1]); marca = pedido.parent / (pedido.name + '.ok'); marca.write_text('')\n"
+        "fim = time.time() + 8\n"
+        "while len(list(pedido.parent.glob('*.ok'))) < 2 and time.time() < fim: time.sleep(.02)\n"
+        "for i, f in enumerate(json.loads(pedido.read_text('utf-8'))['falas'], 1):\n"
+        "    w = wave.open(f['arquivo'], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000)\n"
+        "    w.writeframes(b'00' * 2400); w.close(); print(json.dumps({'feitas': i}), flush=True)\n"
+    )
+    real = subprocess.Popen
+    monkeypatch.setattr(
+        voz.subprocess, "Popen", lambda cmd, **k: real([sys.executable, str(falso), cmd[-1]], **k)
+    )
+    saidas, erros = {}, []
+
+    def grava(nome):
+        try:
+            saidas[nome] = voz.narra([f"{nome} um", f"{nome} dois"], tmp_path / "falas", "pm_alex", 1.0)
+        except Exception as exc:  # noqa: BLE001
+            erros.append(exc)
+
+    duas = [threading.Thread(target=grava, args=(n,)) for n in ("primeira", "segunda")]
+    for x in duas:
+        x.start()
+    for x in duas:
+        x.join()
+    assert not erros and len(saidas) == 2
+    assert all(p.is_file() for lista in saidas.values() for p in lista)
+    assert not list((tmp_path / "falas").glob("pedido*.json"))
+
+
 def test_faxina_apaga_so_o_que_pode(monkeypatch):
     import os
     import time
@@ -485,6 +570,10 @@ def test_faxina_apaga_so_o_que_pode(monkeypatch):
     velha.write_bytes(b"0")
     nova.write_bytes(b"0")
     os.utime(velha, (time.time() - 20 * 86400,) * 2)
+    perdido, agora_mesmo = falas / "pedido-perdido.json", falas / "pedido-novo.json"
+    for p in (perdido, agora_mesmo):
+        p.write_text("{}")
+    os.utime(perdido, (time.time() - 2 * 86400,) * 2)
     st.set_many({"keep_days": "7"})
     pasta = config.media_dir / "faxina"
     pasta.mkdir(parents=True, exist_ok=True)
@@ -501,4 +590,5 @@ def test_faxina_apaga_so_o_que_pode(monkeypatch):
             )
     r = piloto.faxina()
     assert r["falas"] == 1 and r["videos"] == 1 and nova.is_file() and not velha.exists()
+    assert not perdido.exists() and agora_mesmo.is_file()
     assert not (pasta / "a.mp4").exists() and (pasta / "b.mp4").exists() and (pasta / "c.mp4").exists()

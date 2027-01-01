@@ -894,7 +894,7 @@ def barco():
     casco = melt([shape(lambda q: (q.x * 1.10, q.y * .46, (q.z if q.z < 0 else q.z * .1) * .58 + .18 * abs(q.x) ** 3), c, (0, 0, .70), detail=6)], .04, 5)
     vela = sheet(lambda u, x: (.10 + u * .88 * (1 - x) + .02, -.18 * math.sin(PI * u) * (1 - x), .92 + 1.26 * x), v, 14, 14, .03)
     vela2 = sheet(lambda u, x: (-.10 - u * .62 * (1 - x), -.14 * math.sin(PI * u) * (1 - x), .92 + 1.02 * x), V(CORAL, .55, .1, .2), 14, 14, .03)
-    return [casco, tube([(0, 0, .6), (0, 0, 2.26)], .055, V(MADEIRA)), vela, vela2, *cruz(.42, -.22, 1.32, .36, .07, V(ROXO, .4, .4, .1), .03), tube([(-1.4 + i * .28, -.46 + .05 * (i % 2), .22 + .06 * (i % 2)) for i in range(11)], .12, V('#4f9dff', .2, .8, .1))]
+    return [casco, tube([(0, 0, .6), (0, 0, 2.26)], .055, V(MADEIRA)), vela, vela2, tube([(-1.4 + i * .28, -.46 + .05 * (i % 2), .22 + .06 * (i % 2)) for i in range(11)], .12, V('#4f9dff', .2, .8, .1))]
 
 
 def cajado():

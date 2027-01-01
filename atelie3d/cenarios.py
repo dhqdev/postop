@@ -331,13 +331,12 @@ def igreja():
 
 
 def campo():
-    """Campo verde com a igrejinha ao longe."""
+    """Campo verde, de qualquer época: serve ao Éden, às parábolas e ao parque de hoje."""
     colina(-5, 13, 8, 5, 3.2, '#7fcf7a', 1)
     colina(5.5, 15, 9, 5, 4.2, '#6bbf78', 2)
     colina(0, 10, 9, 4, 1.7, '#8ed97a', 3)
     chao('#7ccb5b', .85)
-    poe(pecas.igreja(), 1.45, 8.6, 1.35, .85)
-    for x, y, e in ((-2.6, 5.6, 1.3), (-1.7, 7.6, 1.0), (2.9, 4.6, 1.4), (3.4, 7.8, 1.1), (-3.6, 7.8, 1.2)):
+    for x, y, e in ((1.5, 9.4, 1.0), (.75, 10.4, .8), (2.1, 10.2, .9), (-2.6, 5.6, 1.3), (-1.7, 7.6, 1.0), (2.9, 4.6, 1.4), (3.4, 7.8, 1.1), (-3.6, 7.8, 1.2)):
         arvore(x, y, e)
     rnd = random.Random(3)
     for _ in range(46):
@@ -505,11 +504,13 @@ def palacio():
     for i in range(3):
         box((0, 5.2 - i * .35, .12 + (2 - i) * .0 + .10 * (2 - i)), (3.4 - i * .1, 1.7 + i * .7, .2 + .2 * (2 - i)), V('#ece0ff', .35, .4, .04), .03)
     o, v = ouro(), fosco('#b8324a', .8)
+    box((0, 5.35, .82), (1.56, 1.0, .46), o, .08)  # base: o trono pisa nos degraus
     box((0, 5.3, 1.25), (1.35, .9, .5), o, .08)
     box((0, 5.25, 1.52), (1.05, .8, .14), v, .06)
     box((0, 5.72, 2.45), (1.35, .22, 2.4), o, .14)
     box((0, 5.58, 2.40), (1.0, .06, 1.8), v, .10)
-    cruz(0, 5.6, 3.95, .7, .13, o, .1)
+    for x, z, r in ((0, 3.82, .19), (-.52, 3.72, .12), (.52, 3.72, .12)):  # sem cruz: serve a faraó, a reis persas e a Davi
+        ball((x, 5.72, z), (r, r, r), o)
     for s in (-1, 1):
         box((s * .68, 5.15, 1.75), (.18, .9, .5), o, .06)
     ponto((-4, -6, 8), 1000, '#ffeed8', 4)

@@ -8,7 +8,7 @@ hashtags: #apollo8 #espaco #genesis #natal #codigodafe
 # cosmos
 [=foguete@50,-120x1.3; conta:1968|véspera de Natal; ~lua@80,46x.8] Era véspera de Natal de 1968. A Apollo 8 foi a primeira a levar *gente* até a órbita da Lua.
 # sala
-[=familia_hoje@40x1; =tv@78x1.1; b:CENTENAS DE MILHÕES ASSISTINDO] Centenas de *milhões* de pessoas estavam com a TV e o rádio ligados. O que dizer numa hora dessas?
+[=tv@80x.95; =familia_hoje@35x.95; b:CENTENAS DE MILHÕES ASSISTINDO] Centenas de *milhões* de pessoas estavam com a TV e o rádio ligados. O que dizer numa hora dessas?
 # lua_chao | Gênesis 1:1
 [=globo_terra@50,47x1.3; verso:@Gn 1:1|princípio] Então os três astronautas leram, um por vez, o começo do *Gênesis*.
 # cosmos

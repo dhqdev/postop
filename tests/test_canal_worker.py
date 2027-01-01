@@ -102,6 +102,38 @@ def test_passagens_formatos_e_camera_chegam_ao_desenho(tmp_path):
     assert passa()[1] == "aviao"
 
 
+COMPARA_FORMATOS = """
+const { abre } = require('./palco.js');
+(async () => {
+  const P = abre(), fotos = {}; P.escala(.5);
+  for (const formato of JSON.parse(process.argv[1])) {
+    const q = await P.prepara({ ref: 'x-3', passo: 3, look: 'papel', fundo: 'campo', etiqueta: '', op: { formato, camera: 'parada', legendas: false }, roteiro: '[=david@28x1.3.acena; =golias@74x1.2] Oi, gente, tudo bem?' });
+    for (let t = 0; t < 1.2; t += 1 / 15) q.quadro(t);
+    fotos[formato] = q.canvas.getContext('2d').getImageData(0, 200, 360, 260).data;
+  }
+  const muda = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 75) n++; return n / (a.length / 4); };
+  const nomes = Object.keys(fotos), pares = {};
+  nomes.forEach((a, i) => nomes.slice(i + 1).forEach(b => pares[a + '-' + b] = muda(fotos[a], fotos[b])));
+  console.log(JSON.stringify(pares));
+})();
+"""
+
+
+@precisa_motor
+def test_nenhum_formato_de_personagem_e_igual_a_outro():
+    r = subprocess.run(
+        [filme.node(), "-e", COMPARA_FORMATOS, json.dumps(list(filme.FORMATOS))],
+        cwd=filme.AQUI,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=True,
+    )
+    pares = json.loads(r.stdout)
+    assert len(pares) == 21
+    assert min(pares.values()) > 0.06, sorted(pares.items(), key=lambda p: p[1])[:3]
+
+
 @precisa_motor
 def test_grava_do_roteiro_ao_mp4():
     eid = _episodio()

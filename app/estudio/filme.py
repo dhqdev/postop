@@ -28,7 +28,7 @@ FORMATOS = {
     "variado": ("De todo jeito", "Cada pessoa com o seu corpo, rosto e nariz: alta, baixa, larga, magra."),
     "cabecao": ("Cabeção", "Cabeça grande e corpo pequeno, bem de desenho animado."),
     "palito": ("Palito", "Braços e pernas de risco, como desenho de caderno."),
-    "tesoura": ("Tesoura", "Cortes retos, como papel cortado à mão."),
+    "tesoura": ("Tesoura", "Figurinhas de borda branca, cortadas à mão e mexidas pose a pose."),
     "pixel": ("Pixel", "Bonecos de videogame antigo."),
     "sombra": ("Teatro de sombras", "Silhuetas com a luz por trás."),
     "classico": ("Clássico", "O corpo redondinho do primeiro vídeo, igual para todos."),

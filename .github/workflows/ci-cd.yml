@@ -93,12 +93,15 @@ jobs:
           echo "Versão: $next (anterior: ${last:-nenhuma})"
 
   docker:
-    name: Build e publicação da imagem
+    name: Build da imagem
     needs: version
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    outputs:
+      nome: ${{ steps.img.outputs.name }}
+      imagem: ${{ steps.img.outputs.name }}:${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - name: Nome da imagem
@@ -112,16 +115,14 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # sobe só com o código do commit; "latest" e o número da versão vêm depois da prova
       - name: Metadados
         id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ steps.img.outputs.name }}
-          tags: |
-            type=raw,value=latest
-            type=semver,pattern={{version}},value=v${{ needs.version.outputs.version }}
-            type=semver,pattern={{major}}.{{minor}},value=v${{ needs.version.outputs.version }}
-            type=sha,prefix=sha-
+          tags: type=sha,prefix=sha-
+          labels: org.opencontainers.image.version=${{ needs.version.outputs.version }}
       - uses: docker/build-push-action@v6
         with:
           context: .
@@ -133,14 +134,60 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # sobe a imagem como na VM (ARM, com os limites da stack) e grava um vídeo em cada visual
+  prova:
+    name: Gravar vídeos numa máquina ARM
+    needs: docker
+    if: ${{ !github.event.repository.private }} # máquina ARM é grátis só em repositório público
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGEM: ${{ needs.docker.outputs.imagem }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Subir painel, worker e banco
+        run: docker compose -f .github/prova/compose.yml up -d --quiet-pull
+      - name: Gravar
+        run: python3 .github/prova/prova.py
+      - name: Memória do worker
+        continue-on-error: true
+        run: |
+          pico=$(docker compose -f .github/prova/compose.yml exec -T worker cat /sys/fs/cgroup/memory.peak)
+          echo "Pico de memória do worker, com tudo: $((pico / 1048576)) MB de 2048 MB" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Registro, se algo deu errado
+        if: failure()
+        run: docker compose -f .github/prova/compose.yml logs --tail 120
+
   release:
-    name: Tag e release no GitHub
-    needs: [version, docker]
+    name: Liberar a versão
+    needs: [version, docker, prova]
+    if: ${{ !cancelled() && needs.docker.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.prova.result) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: write
     steps:
       - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publicar como latest e com o número da versão
+        env:
+          NOME: ${{ needs.docker.outputs.nome }}
+          IMAGEM: ${{ needs.docker.outputs.imagem }}
+          V: ${{ needs.version.outputs.version }}
+        run: docker buildx imagetools create -t "$NOME:latest" -t "$NOME:$V" -t "$NOME:${V%.*}" "$IMAGEM"
       - name: Criar release v${{ needs.version.outputs.version }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

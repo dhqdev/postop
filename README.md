@@ -115,9 +115,10 @@ A cada push na `main`:
 1. **Lint e testes** (ruff + pytest com ffmpeg e o motor de verdade).
 2. **Versão**: calcula a próxima versão semver pelos commits desde a última tag
    (`feat:` → minor, `!:`/`BREAKING CHANGE` → major, resto → patch).
-3. **Imagem Docker** (amd64 e arm64, ex.: VPS Oracle Ampere) publicada em `ghcr.io/dhqdev/postop` com as tags `latest`,
-   `X.Y.Z`, `X.Y` e `sha-…`.
-4. **Release** `vX.Y.Z` criada no GitHub com as notas automáticas.
+3. **Imagem Docker** (amd64 e arm64, ex.: VPS Oracle Ampere) enviada para `ghcr.io/dhqdev/postop` com a tag `sha-…`.
+4. **Gravação em ARM**: a imagem sobe numa máquina ARM com os mesmos limites da stack e grava um vídeo em cada visual.
+   Tempo e memória aparecem no resumo da execução.
+5. **Liberação**: só se a gravação deu certo, a imagem vira `latest`, `X.Y.Z` e `X.Y`, e sai a release `vX.Y.Z`.
 
 ## Por dentro
 

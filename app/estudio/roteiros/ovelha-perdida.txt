@@ -1,0 +1,19 @@
+titulo: 99% não é suficiente para Deus
+tema: parabolas
+musica: coracao
+legenda: Noventa e nove por cento parece ótimo em qualquer relatório. Menos no coração do Pastor. 🐑
+hashtags: #ovelhaperdida #fe #jesus #tecnologia #codigodafe
+# escritorio
+[=david@50x1.45.explica; titulo:99% É *SUCESSO*. SERÁ?] Noventa e nove por cento de sucesso. Em qualquer empresa, isso dá *festa*.
+# campo | Lucas 15
+[=pastor_ovelhas@22x1.1.conta1; =ovelha@50; =ovelha#2@66,-20; =ovelha#3@82; conta:99|ovelhas no aprisco] Um pastor contou o rebanho. Noventa e nove ovelhas. Mas *faltava* uma.
+# escritorio
+[=chefe@50x1.4.nega; frase:Uma perda de 1% está dentro do esperado.] O relatório diria: um por cento de perda, *dentro* do esperado. Segue o jogo.
+# noite
+[=pastor_ovelhas@26x1.1.lanca:candeia; fx vento; busca:onde está a minha ovelha?|procurando no deserto... / procurando no vale... / não vou parar] Mas o pastor largou o relatório e foi *procurar*. No escuro. No frio. Até achar.
+# manha | Lucas 15:5
+[=pastor_ovelhas@44x1.2.ombro+rindo; *ovelha@66x1.1; fx coracoes; v:ACHOU!] E quando achou, não deu bronca. Colocou nos *ombros* e voltou cantando de alegria.
+# estudio
+[=david@50x1.5.coracao; verso:@Lc 15:7|alegria] Jesus contou isso para mostrar como Deus olha para *você*.
+[david.aponta; frase:Para Deus, você nunca foi estatística.] Você não é o um por cento. Você é o *motivo* da busca.
+[david.acena; siga:@] Manda para alguém que precisa voltar para casa. E segue o Código da Fé.

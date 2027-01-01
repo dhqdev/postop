@@ -1,0 +1,18 @@
+titulo: A IA inventou um versículo
+tema: ia_fe
+musica: leve
+legenda: Ela falou com tanta certeza que quase acreditei. Por isso, confere sempre na Bíblia. 📖
+hashtags: #ia #biblia #fakenews #bereanos #codigodafe
+# quarto_dev
+[=david@50x1.45.susto; titulo:A IA *INVENTOU* UM VERSÍCULO] Cuidado! A inteligência artificial pode inventar um *versículo* que não existe.
+# rede
+[=david@28x1.2.celular; =robo@74x1.2.joinha; chat:Você: tem versículo sobre isso? / IA: Sim! Está em Habacuque 7:14] Ela responde com toda a certeza do mundo. Só que Habacuque tem só *três* capítulos!
+# circuito
+[=robo@50x1.4.duvida; ~interroga@30,40; ~interroga#2@70,38; b:ISSO SE CHAMA ALUCINAÇÃO] Isso se chama *alucinação*. Ela não mente por maldade. Ela completa o texto com o que parece certo.
+# aldeia | Atos 17
+[=paulo@26x1.1.explica; =povo2@64x1.05.le; =povo4@82,-10x1.05.le; b:A CIDADE DE BEREIA] Agora olha os cristãos de Bereia. O pregador era o apóstolo *Paulo*. E mesmo assim eles foram conferir!
+# igreja | Atos 17:11
+[=david@50x1.35.le; verso:@At 17:11|examinando] A Bíblia chama essa atitude de *nobre*.
+# estudio
+[=david@50x1.5.explica; lista:LEIA O CAPÍTULO INTEIRO/COMPARE COM OUTRO TEXTO/PERGUNTE A QUEM ENSINA] Então faz assim: abre o capítulo inteiro. [item+] Compara com outros textos. [item+] E pergunta para quem ensina na sua igreja. [item+]
+[david.joinha; siga:@] Tecnologia ajuda. Mas a *fonte* é a Palavra. Segue o Código da Fé.

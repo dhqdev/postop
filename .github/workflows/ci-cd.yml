@@ -24,10 +24,17 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/estudio/package-lock.json
       - name: Instalar ffmpeg
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
       - name: Instalar dependências
-        run: pip install -r requirements-dev.txt
+        run: |
+          pip install -r requirements-dev.txt
+          npm ci --prefix app/estudio --no-audit --no-fund
       - name: Ruff (lint)
         run: ruff check .
       - name: Ruff (formatação)

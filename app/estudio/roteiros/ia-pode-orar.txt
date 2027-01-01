@@ -1,0 +1,18 @@
+titulo: A inteligência artificial pode orar por você?
+tema: ia_fe
+musica: ceu
+legenda: Ela escreve uma oração linda em dois segundos. Mas falta uma coisa que só você tem. 🤖🙏
+hashtags: #inteligenciaartificial #oracao #fe #ia #codigodafe
+# estudio
+[=david@30x1.3.pensa; =robo@74x1.2; titulo:A IA PODE *ORAR* POR VOCÊ?] Eu pedi para uma inteligência artificial fazer uma *oração* por mim. Olha o que aconteceu.
+# rede
+[=david@28x1.2.celular; =robo@74x1.2.festa; chat:Você: ora por mim? / IA: Claro! Senhor, abençoe...] Em dois segundos ela escreveu um texto *lindo*. Com amém e tudo.
+# circuito
+[=robo@50x1.5; codigo:oracao.py|texto = "Senhor..." / sente = False / ama = False / conhece_a_Deus = False] Mas por dentro, ela só escolhe a próxima palavra. Ela não sente, não *ama* e não conhece a Deus.
+# quarto_dev
+[=david@50x1.35.explica; versus:IA / junta palavras / nunca chorou|Você / fala com o Pai / é filho] Oração não é texto bonito. É *relacionamento*. É filho falando com o Pai.
+# noite | Romanos 8:26
+[=david@50x1.35.ora; verso:@Rm 8:26|Espírito] E quando você não sabe o que dizer? A Bíblia diz que o próprio *Espírito* intercede por você.
+# estudio
+[=david@50x1.5.fala; lista:PODE AJUDAR A ESTUDAR/PODE ORGANIZAR SEUS PEDIDOS/NÃO PODE ORAR NO SEU LUGAR] Usa a ferramenta para estudar? Pode. [item+] Para organizar seus pedidos? Pode também. [item+] Mas dobrar o joelho, isso é com *você*. [item+; david.ora]
+[david.acena; siga:@] Já orou hoje? Então fecha o aplicativo um minutinho e vai lá. Depois volta e segue o Código da Fé.

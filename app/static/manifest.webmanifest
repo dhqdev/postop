@@ -1,12 +1,12 @@
 {
   "name": "PostOp",
   "short_name": "PostOp",
-  "description": "Vídeos verticais para o TikTok: cortes do YouTube, animação 2D e vídeos 3D.",
+  "description": "Estúdio de vídeos de fé e tecnologia para o TikTok.",
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#0d0a17",
+  "theme_color": "#0d0a17",
   "icons": [
     {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"}

@@ -1,0 +1,20 @@
+titulo: A armadura de Deus é segurança digital
+tema: seguranca
+musica: heroi
+legenda: Firewall, senha forte, atualização em dia. Paulo já falava disso em Efésios 6. 🛡️
+hashtags: #armaduradedeus #cybersecurity #efesios6 #fe #codigodafe
+# datacenter
+[=david@50x1.45.explica; titulo:SUA ALMA TEM *FIREWALL*?] Você protege o celular com senha, digital e rosto. E a sua *alma*, está protegida como?
+# batalha | Efésios 6:11
+[=soldado@50x1.3; verso:@Ef 6:11|armadura] Paulo olhou para um soldado romano e escreveu o melhor manual de *segurança* que existe.
+# datacenter
+[=soldado@28x1.2.segura:escudo; =firewall@72x1.1; >virus@90; b:ESCUDO DA FÉ = FIREWALL] O escudo da fé é o *firewall*: apaga as setas antes de entrarem.
+# circuito
+[=david@30x1.2.cabeca; *capacete@72x1.4; =senha@72,-130x.9; b:CAPACETE DA SALVAÇÃO = SUA IDENTIDADE] O capacete da salvação protege a mente. É lembrar, todo dia, de *quem* você é filho.
+# circuito
+[=david@28x1.2.espada:espada; =virus@74x1.2.medo; b:ESPADA DO ESPÍRITO = ANTIVÍRUS] E a espada é a Palavra de Deus. Quando a mentira aparece, você *responde* com a verdade. [-virus*; fx brilhos]
+# igreja
+[=david@50x1.35.ora; ok:ATUALIZAÇÃO DIÁRIA|oração em todo o tempo] E tudo isso com *oração*. Porque sistema sem atualização fica vulnerável, não é?
+# estudio
+[=david@50x1.5.fala; lista:FÉ: O FIREWALL/SALVAÇÃO: A IDENTIDADE/PALAVRA: O ANTIVÍRUS/ORAÇÃO: A ATUALIZAÇÃO] Salva essa lista: fé. [item+] Salvação. [item+] Palavra. [item+] Oração. [item+]
+[david.joinha; siga:@] Qual delas você precisa *atualizar* hoje? Segue o Código da Fé.

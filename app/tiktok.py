@@ -229,7 +229,7 @@ def disconnect() -> None:
         revoke()
     except Exception:  # noqa: BLE001 — desconectar localmente sempre funciona
         pass
-    st.set_many({k: "" for k in st.INTERNAL_KEYS})
+    st.set_many({k: "" for k in st.TIKTOK_KEYS})
 
 
 def status() -> dict:
@@ -368,6 +368,7 @@ def publish(
     is_aigc: bool = False,
     brand_organic: bool = False,
     brand_content: bool = False,
+    cover_ms: int = 1000,
     client: httpx.Client | None = None,
 ) -> str:
     """Envia o vídeo. Retorna o publish_id."""
@@ -401,7 +402,7 @@ def publish(
                     "disable_comment": disable_comment or bool(info.get("comment_disabled")),
                     "disable_duet": disable_duet or bool(info.get("duet_disabled")),
                     "disable_stitch": disable_stitch or bool(info.get("stitch_disabled")),
-                    "video_cover_timestamp_ms": 1000,
+                    "video_cover_timestamp_ms": max(0, int(cover_ms)),
                     "brand_content_toggle": bool(brand_content),
                     "brand_organic_toggle": bool(brand_organic),
                     "is_aigc": bool(is_aigc),

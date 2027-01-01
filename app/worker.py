@@ -12,16 +12,17 @@ from pathlib import Path
 
 from sqlalchemy import select
 
+from . import piloto, publicador, tiktok
 from . import settings_store as st
-from . import tiktok
 from .config import config
-from .db import Job, Video, init_db, session_scope
-from .pipelines import Cancelled, Ctx, anim2d, prompt3d, youtube_clips
+from .db import Episode, Job, Video, init_db, session_scope
+from .pipelines import Cancelled, Ctx, canal
 
 log = logging.getLogger("postop.worker")
 _stop = False
 POLL_ATTEMPTS = 60  # status do post TikTok: 60 x 10s = 10 min
 POLL_INTERVAL = 10.0
+PIPELINES = {"canal": canal.run, "narracao": canal.narra}
 
 
 def _now() -> datetime:
@@ -134,26 +135,27 @@ class JobRunner:
             else:
                 work.mkdir(parents=True, exist_ok=True)
                 out_dir.mkdir(parents=True, exist_ok=True)
-                pipeline = {"youtube": youtube_clips.run, "prompt3d": prompt3d.run, "anim2d": anim2d.run}.get(
-                    job.kind
-                )
+                pipeline = PIPELINES.get(job.kind)
                 if pipeline is None:
-                    raise RuntimeError(f"Tipo de job desconhecido: {job.kind}")
+                    raise RuntimeError("Este tipo de vídeo era do PostOp antigo e foi aposentado.")
                 outputs = pipeline(self.ctx(), work, out_dir)
                 result = {"videos": self.save_videos(outputs)}
-                if (job.params or {}).get("auto_post"):
-                    self.enqueue_posts(result["videos"])
+                if job.kind == "canal" and not self.cancelled_now():
+                    canal.terminou(int(job.params["episode_id"]), result["videos"])
             if self.cancelled_now():
                 # cancelado no fim do processamento: guarda o resultado, mas mantém "cancelado"
                 self.update(stage="Cancelado", result=result, finished_at=_now())
+                self._episode_failed("", cancelled=True)
             else:
                 self.update(status="done", progress=100, stage="Concluído", result=result, finished_at=_now())
         except Cancelled:
             self.update(stage="Cancelado", finished_at=_now())
+            self._episode_failed("", cancelled=True)
         except Exception as exc:
             log.exception("job %s falhou", job.id)
             self.write_log(traceback.format_exc()[-3000:])
             self.update(status="error", error=str(exc)[:4000], stage="Erro", finished_at=_now())
+            self._episode_failed(str(exc))
         finally:
             if job.kind != "tiktok_post":
                 shutil.rmtree(work, ignore_errors=True)
@@ -179,34 +181,47 @@ class JobRunner:
                 ids.append(v.id)
         return ids
 
-    def enqueue_posts(self, video_ids: list[int]) -> None:
-        p = self.job.params or {}
+    def _episode_failed(self, error: str, cancelled: bool = False) -> None:
+        eid = (self.job.params or {}).get("episode_id")
+        if self.job.kind == "canal" and eid:
+            canal.falhou(int(eid), error, cancelled)
+
+    def _episode_posted(self, ok: bool, error: str = "") -> None:
+        """O post de um episódio terminou (ou falhou): reflete isso na agenda."""
+        eid = (self.job.params or {}).get("episode_id")
+        if not eid:
+            return
         with session_scope() as s:
-            for vid in video_ids:
-                s.add(
-                    Job(
-                        kind="tiktok_post",
-                        title=f"Postar vídeo #{vid} no TikTok",
-                        params={
-                            "video_id": vid,
-                            "mode": p.get("post_mode") or st.get("tiktok_default_mode"),
-                            "privacy": p.get("privacy") or st.get("tiktok_default_privacy"),
-                        },
-                    )
-                )
-                v = s.get(Video, vid)
-                if v:
-                    v.tiktok_status = "queued"
+            ep = s.get(Episode, int(eid))
+            if ep:
+                ep.status, ep.error = ("postado", "") if ok else ("pronto", error[:1500])
+                if not ok:
+                    ep.scheduled_for = None  # não fica tentando sozinho: você decide no painel
 
     def run_tiktok(self) -> dict:
+        try:
+            result = self._post()
+        except Exception as exc:
+            self._episode_posted(False, "" if isinstance(exc, Cancelled) else str(exc))
+            raise
+        self._episode_posted(True)
+        return result
+
+    def _post(self) -> dict:
         p = self.job.params or {}
         with session_scope() as s:
             v = s.get(Video, int(p["video_id"]))
             if v is None:
                 raise RuntimeError("Vídeo não encontrado")
             path = config.media_dir / v.file_path
-            title = p.get("title") or " ".join(x for x in [v.caption or v.title, v.hashtags] if x).strip()
-            is_aigc = v.kind in ("prompt3d", "anim2d")
+            title = p.get("title") or publicador.texto_do_post(v)
+            meta = v.meta or {}
+            is_aigc = (
+                bool(p["is_aigc"])
+                if p.get("is_aigc") is not None
+                else bool(meta.get("ia", v.kind in ("prompt3d", "anim2d")))
+            )
+            cover_ms = int(meta.get("capa_ms") or 1000)
             vid = v.id
             # Worker reiniciou depois do envio: só acompanha o status (não posta de novo)
             resume_id = v.tiktok_publish_id if (p.get("_retries") and v.tiktok_status == "processing") else ""
@@ -215,6 +230,8 @@ class JobRunner:
         if not resume_id and not path.is_file():
             self._set_video(vid, tiktok_status="error", tiktok_error="Arquivo do vídeo não existe mais")
             raise RuntimeError(f"Arquivo do vídeo não encontrado: {path.name}")
+        if p.get("mode") == "upload_post":
+            return self._post_by_service(vid, path, title, is_aigc, cover_ms, resume_id)
         try:
             if resume_id:
                 publish_id = resume_id
@@ -232,6 +249,7 @@ class JobRunner:
                     disable_stitch=bool(p.get("disable_stitch")),
                     brand_organic=bool(p.get("brand_organic")),
                     brand_content=bool(p.get("brand_content")),
+                    cover_ms=cover_ms,
                 )
                 self._set_video(vid, tiktok_status="processing", tiktok_publish_id=publish_id)
             self.report(70, "TikTok processando o vídeo")
@@ -266,6 +284,49 @@ class JobRunner:
             self._set_video(vid, tiktok_status="error", tiktok_error=str(exc)[:2000])
             raise
 
+    def _post_by_service(
+        self, vid: int, path: Path, title: str, is_aigc: bool, cover_ms: int, resume_id: str
+    ) -> dict:
+        """Postagem pelo Upload-Post (serviço de terceiros escolhido por você)."""
+        p = self.job.params or {}
+        try:
+            pedido = resume_id
+            if not pedido:
+                self.report(20, "Enviando vídeo para o Upload-Post")
+                pedido = publicador.upload_post(
+                    path,
+                    title,
+                    chave_unica=f"postop-{vid}-{self.job.id}",
+                    privacidade=p.get("privacy") or "PUBLIC_TO_EVERYONE",
+                    capa_ms=cover_ms,
+                    ia=is_aigc,
+                    marca_propria=bool(p.get("brand_organic")),
+                    parceria_paga=bool(p.get("brand_content")),
+                    sem_comentario=bool(p.get("disable_comment")),
+                    sem_dueto=bool(p.get("disable_duet")),
+                    sem_costura=bool(p.get("disable_stitch")),
+                )
+                self._set_video(vid, tiktok_status="processing", tiktok_publish_id=pedido)
+            self.report(70, "Esperando o TikTok confirmar")
+            r = publicador.acompanha_upload_post(pedido, self.cancelled, POLL_ATTEMPTS, POLL_INTERVAL)
+            if r["ok"]:
+                self._set_video(vid, tiktok_status="published")
+                if r["url"]:
+                    self._add_meta(vid, tiktok_url=r["url"])
+            else:
+                self._set_video(vid, tiktok_error="Enviado, mas ainda sem confirmação. Confira no TikTok.")
+            return {"publish_id": pedido, "status": r["bruto"]}
+        except Exception as exc:
+            self._set_video(vid, tiktok_status="error", tiktok_error=str(exc)[:2000])
+            raise
+
+    @staticmethod
+    def _add_meta(vid: int, **extra) -> None:
+        with session_scope() as s:
+            v = s.get(Video, vid)
+            if v:
+                v.meta = {**(v.meta or {}), **extra}
+
     @staticmethod
     def _save_post_url(vid: int, final: dict) -> None:
         try:
@@ -294,6 +355,13 @@ def _handle_stop(*_args) -> None:
     log.info("Encerrando worker após o job atual...")
 
 
+def _de_tempos_em_tempos(tarefa) -> None:
+    try:
+        tarefa()
+    except Exception:
+        log.exception("%s falhou; tento de novo depois", tarefa.__name__)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     signal.signal(signal.SIGTERM, _handle_stop)
@@ -303,7 +371,14 @@ def main() -> None:
     init_db()
     recover_stale()
     log.info("Worker PostOp %s pronto", config.version)
+    minuto = dia = 0.0
     while not _stop:
+        if time.monotonic() - minuto > 60 or not minuto:
+            minuto = time.monotonic()
+            _de_tempos_em_tempos(piloto.passo)
+        if time.monotonic() - dia > 86400 or not dia:
+            dia = time.monotonic()
+            _de_tempos_em_tempos(piloto.faxina)
         job = claim_next()
         if job is None:
             time.sleep(config.worker_poll_seconds)

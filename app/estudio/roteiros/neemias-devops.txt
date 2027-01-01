@@ -1,0 +1,22 @@
+titulo: Neemias reconstruiu tudo em 52 dias
+tema: herois
+musica: heroi
+legenda: Sistema fora do ar, equipe desanimada e gente torcendo contra. Neemias resolveu em 52 dias. 🧱
+hashtags: #neemias #lideranca #fe #devops #codigodafe
+# estudio
+[=david@50x1.5.explica; titulo:52 DIAS PARA *RECONSTRUIR* TUDO] Os muros da cidade estavam no chão fazia mais de cem anos. Um homem resolveu em *cinquenta e dois* dias.
+# palacio | Neemias 1
+[=neemias@36x1.2.triste:copo; =artaxerxes@72; b:NEEMIAS, O COPEIRO DO REI] Neemias trabalhava no palácio. Emprego seguro! Mas quando soube da cidade, ele chorou, jejuou e *orou*.
+# ruinas | Neemias 2
+[=neemias@40x1.15.pensa; =jumento@74; busca:o que está quebrado?|muro do vale: caído / porta da fonte: queimada / estrada: bloqueada] Primeiro passo: *diagnóstico*. De noite, em silêncio, ele olhou cada pedaço do estrago.
+# obras | Neemias 3
+[=construtores@34x.95; =trabalhador@74x1.05.martela; =muro@56,-40x1.2; lista:CADA FAMÍLIA CUIDA DE UM TRECHO] Segundo: dividiu a tarefa. Cada família cuidava do pedaço em frente da própria *casa*. [item+]
+# obras | Neemias 4
+[=trabalhador@34x1.2.martela; =soldado@70x1.15; =muro@52,-40x1.2; b:UMA MÃO NA OBRA, OUTRA NA ARMA] Terceiro: *segurança*. Com uma mão construíam, com a outra ficavam de guarda.
+# jerusalem | Neemias 6:3
+[=neemias@34x1.2.nega; >zofar@80x1.05.briga; verso:@Ne 6:3|grande obra] E quando tentaram distrair, olha a resposta: estou fazendo uma *grande obra*, não posso descer.
+# nova_jerusalem | Neemias 6:15
+[=neemias@50x1.2.festa; fx confete; conta:52|dias de obra] Cinquenta e dois dias. *Muro* pronto!
+# estudio
+[=david@50x1.5.fala; fluxo:ORE / OLHE / DIVIDA / NÃO DESÇA] Ore antes. Olhe o problema de frente. Divida o peso. E não *desça* por qualquer notificação.
+[siga:@; david.acena] O que você precisa reconstruir este ano? Segue o Código da Fé.

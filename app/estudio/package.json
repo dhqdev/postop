@@ -1,0 +1,7 @@
+{
+  "name": "codigo-da-fe-estudio",
+  "private": true,
+  "description": "Filma os vídeos do canal quadro a quadro, sem navegador",
+  "license": "UNLICENSED",
+  "dependencies": { "@napi-rs/canvas": "1.2.1" }
+}

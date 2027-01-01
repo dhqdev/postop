@@ -4,8 +4,22 @@ venv
 .venv
 data
 tests
-__pycache__
-*.pyc
+docs
+deploy
+atelie3d
+**/__pycache__
+**/*.pyc
 .pytest_cache
 .ruff_cache
-deploy
+
+# o npm instala dentro da imagem, para a arquitetura certa
+app/estudio/node_modules
+
+# geradores antigos: ficam no repositório, mas não vão para a imagem
+app/assets
+app/render2d
+app/render3d
+app/pipelines/anim2d.py
+app/pipelines/prompt3d.py
+app/pipelines/themes.py
+app/pipelines/youtube_clips.py

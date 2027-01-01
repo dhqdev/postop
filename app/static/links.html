@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{nome}}</title>
+<meta name="description" content="Links do canal {{nome}}">
+<style>
+  @font-face { font-family: "Baloo 2"; src: url("/static/estudio/letras/baloo-2-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+  @font-face { font-family: "Baloo 2"; src: url("/static/estudio/letras/baloo-2-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100dvh; font: 16px/1.45 system-ui, sans-serif; color: #FBF7EC; background: #1D1440 radial-gradient(120% 60% at 50% 0, #4B2FB0 0, #1D1440 70%) no-repeat; padding: 48px 18px 64px; }
+  main { max-width: 480px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 30px; }
+  .marca { font: 800 40px/1 "Baloo 2", sans-serif; letter-spacing: .02em; color: #FFC933; }
+  h1 { font: 800 30px/1.1 "Baloo 2", sans-serif; margin: 10px 0 4px; }
+  header a { color: #CFC4FF; text-decoration: none; }
+  .item { display: flex; gap: 14px; align-items: center; background: #FBF7EC; color: #2B1B52; border-radius: 20px; padding: 14px; margin-bottom: 14px; text-decoration: none; box-shadow: 0 6px 0 #0F0928; transition: transform .15s; }
+  .item:active { transform: translateY(4px); box-shadow: 0 2px 0 #0F0928; }
+  .item:focus-visible, header a:focus-visible { outline: 3px solid #FFC933; outline-offset: 3px; }
+  .item img { width: 82px; height: 82px; object-fit: cover; border-radius: 14px; flex: none; }
+  .item span { min-width: 0; display: grid; gap: 3px; }
+  .item strong { font: 800 19px/1.15 "Baloo 2", sans-serif; }
+  .item small { font-size: 14px; color: #5B4C86; overflow-wrap: anywhere; }
+  .item b { font: 800 17px/1.2 "Baloo 2", sans-serif; color: #1E7F4E; }
+  .vazio { text-align: center; color: #CFC4FF; }
+  @media (prefers-reduced-motion: reduce) { .item { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="marca" aria-hidden="true">&lt;✝&gt;</div>
+    <h1>{{nome}}</h1>
+    <a href="{{perfil_url}}">{{perfil}}</a>
+  </header>
+  {{itens}}
+</main>
+</body>
+</html>

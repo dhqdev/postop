@@ -1,0 +1,19 @@
+titulo: Você compara o seu bastidor com o palco dos outros
+tema: vida_digital
+musica: emocao
+legenda: Ninguém posta o erro 500. Deus vê o coração, não o feed. 💛
+hashtags: #comparacao #autoestima #fe #redessociais #codigodafe
+# quarto_dev
+[=david@27x1.2.explica; =triste_hoje@72x1.15.celular+triste; titulo:PARE DE SE *COMPARAR*] Você abre a rede social e, em um minuto, a sua vida parece *pior*.
+# palco_show
+[=influencer@50x1.3.festa; =ringlight@18x1; =camera@84!; fx confete; b:O QUE VOCÊ VÊ] Só que você está vendo o *palco*. A melhor foto, da melhor luz, do melhor dia.
+# quarto_dev
+[=influencer@50x1.3.triste; =mochila@20; =caixa@82; b:O QUE NINGUÉM POSTA] Ninguém posta o *bastidor*. A conta atrasada, a briga, a noite sem dormir.
+# estudio
+[=david@50x1.5.explica; versus:Tela / melhores momentos / com filtro|Vida real / tem erro / tem processo] É como comparar o seu código em *construção* com o site pronto de outra pessoa.
+# belem | 1 Samuel 16:7
+[=samuel@24x1.15.pensa; =davizinho@72x1.2; =ovelha@88; verso:@1Sm 16:7|coração] Quando o profeta foi escolher um rei, Deus avisou: não olhe a *aparência*.
+# manha
+[=david@50x1.4.coracao; frase:Deus não vê o seu feed. Vê o seu coração.; fx coracoes] Deus não está contando os seus seguidores. Ele conhece o seu *coração*.
+# estudio
+[=david@50x1.5.aponta; siga:@] Marca alguém que precisa ouvir isso hoje. E segue o Código da Fé.

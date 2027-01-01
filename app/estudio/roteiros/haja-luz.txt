@@ -1,0 +1,20 @@
+titulo: O primeiro comando da história
+tema: biblia_dev
+musica: codigo
+legenda: O primeiro comando da história não foi digitado. Foi falado. E o universo inteiro obedeceu. 💡
+hashtags: #fe #programacao #genesis #devcristao #codigodafe
+# estudio
+[=david@50x1.5.explica; titulo:O PRIMEIRO *COMANDO* DA HISTÓRIA] O primeiro comando da história não foi digitado num computador. Foi *falado*.
+# trevas | Gênesis 1:2
+[=david@50x1.3.pensa; frase:TELA PRETA. NADA RODANDO.] A Bíblia conta que a terra estava sem forma e vazia. Tela *preta*. Nada rodando.
+# luz | Gênesis 1:3
+[=david@30x1.25.mostra; codigo:genesis.py|haja = "luz" / executar(haja) / # e houve luz] Então Deus disse: haja *luz*. [david.louvor+alegre; fx brilhos] E houve luz! Ele falou, e a realidade obedeceu.
+# quarto_dev | Já comigo...
+[=david@34x1.2.digita; >bug@78x1.1; erro:ERRO NA LINHA 42|faltou um ponto e vírgula] Já quando eu dou um comando, esqueço uma vírgula e *nada* funciona. [david.vergonha]
+# cosmos
+[=david@50x1.2.explica; ~planeta@82,46x.7; versus:Eu / uso o que já existe / testo mil vezes|Deus / criou do nada / viu que era bom] Percebe a diferença? A gente cria a partir de alguma coisa. Deus criou do *nada*.
+# campo | Hebreus 11:3
+[=david@50x1.35.le; verso:@Hb 11:3|palavra] {Hb 11:3}
+# estudio
+[=david@50x1.5.coracao; frase:Para Deus, luz é só uma palavra.] Então, se a sua semana está no escuro, lembra disso: a mesma voz que acendeu o universo ainda fala com *você*.
+[david.joinha; siga:@] Segue o Código da Fé, que amanhã tem mais.

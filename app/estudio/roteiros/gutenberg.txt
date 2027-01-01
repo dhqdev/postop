@@ -1,0 +1,20 @@
+titulo: A tecnologia que colocou a Bíblia na sua mão
+tema: historia
+musica: viola
+legenda: Antes, uma Bíblia levava meses para ser copiada. Aí alguém resolveu montar letras de metal. 📖⚙️
+hashtags: #gutenberg #historia #biblia #tecnologia #codigodafe
+# estudio
+[=david@50x1.5.mostra:biblia; titulo:A TECNOLOGIA QUE *ESPALHOU* A BÍBLIA] Um livro que levava mais de um *ano* para ser copiado. Até que chegou uma máquina.
+# biblioteca
+[=mendel@36x1.2.escreve; =vela@70x1.2; b:LETRA POR LETRA, À MÃO] Antes, cada Bíblia era copiada à mão. Letra por letra. Custava uma *fortuna*, e quase ninguém tinha a sua.
+# gutenberg_oficina
+[=gutenberg@30x1.2.mostra; =prensa@72x1; conta:1455|a Bíblia de Gutenberg] Por volta de 1455, na Alemanha, Johannes *Gutenberg* terminou de imprimir a sua Bíblia com letras de metal.
+# gutenberg_oficina
+[=gutenberg@24x1.1.festa; =prensa@66x1; som passos .5; codigo:prensa|letras = "móveis" / copiar(pagina, vezes=180) / # sem errar uma linha] Foram cerca de cento e oitenta cópias. Cada letrinha podia ser usada *de novo*. Era quase um copiar e colar!
+# cidade
+[=povo@50,-10x1; fx folhas; fluxo:PAPEL / RÁDIO / SITE / APLICATIVO] E a Palavra foi parar na casa, na escola, no rádio, no site. E no seu *celular*.
+# estudio | Isaías 40:8
+[=david@50x1.4.le; verso:@Is 40:8|para sempre] A tecnologia muda. A *mensagem* não.
+# estudio
+[=david@50x1.5.coracao; frase:Ela já está na sua mão. Falta abrir.] Teve gente que esperou a vida inteira para ter uma Bíblia. A sua está a um *toque*.
+[david.joinha; siga:@] Abre hoje. Nem que seja um versículo. E segue o Código da Fé.

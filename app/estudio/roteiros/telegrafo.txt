@@ -1,0 +1,20 @@
+titulo: A primeira mensagem do telégrafo foi um versículo
+tema: historia
+musica: voo
+legenda: 24 de maio de 1844. O mundo ficou instantâneo, e a primeira mensagem saiu direto da Bíblia. 📡
+hashtags: #historia #tecnologia #telegrafo #biblia #codigodafe
+# estudio
+[=david@50x1.5.explica; titulo:A PRIMEIRA *MENSAGEM* FOI UM VERSÍCULO] A primeira mensagem oficial do telégrafo não foi alô. Foi um *versículo* da Bíblia.
+# biblioteca
+[=morse@30x1.2.mostra; *telegrafo@70x1.5; conta:1844|24 de maio] Era maio de 1844. Samuel *Morse* ia mostrar a sua linha entre Washington e Baltimore.
+# estrada
+[=cavalo@32x1.1; =entregador@52x1; b:ANTES: DIAS DE VIAGEM] Até ali, uma notícia viajava na velocidade de um *cavalo*. Ou de um trem.
+# rede
+[=morse@26x1.15.pensa; =telegrafo@72x1.5; ~interroga@50,34x1.2; b:O QUE ESCREVER?] E o que você escreveria na primeira mensagem? Quem escolheu foi uma *jovem*: Annie Ellsworth.
+# luz | Números 23:23
+[=telegrafo@50x1.8; verso:O que Deus tem feito!|Números 23:23; som digital .5] Ela escolheu Números, vinte e três, vinte e três: o que *Deus* tem feito!
+# cidade
+[=david@34x1.2.celular; *celular_chat@74x1.2; ~wifi@76,46x.8; fluxo:TELÉGRAFO / RÁDIO / INTERNET / SEU CELULAR] Daquele fio saiu tudo: o rádio, a internet, e este *vídeo* que chegou até você.
+# estudio
+[=david@50x1.5.coracao; frase:O que você faz com a mensagem mais rápida do mundo?] Agora a mensagem está no seu bolso. O que você vai *transmitir* hoje?
+[david.aponta; siga:@] Começa mandando este vídeo para alguém. E segue o Código da Fé.

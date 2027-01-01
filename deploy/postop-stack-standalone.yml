@@ -16,6 +16,7 @@ x-env: &env
   SECRET_KEY: gere-com-openssl-rand-hex-32           # <<< TROQUE (openssl rand -hex 32)
   DATABASE_URL: postgresql://postop:SENHA_DO_POSTGRES@postop-db:5432/postop   # <<< TROQUE
   DATA_DIR: /data
+  API_WORKERS: "1"   # um processo basta para uma pessoa e economiza memória
 
 services:
   traefik:
@@ -88,15 +89,21 @@ services:
       - postop_internal
     healthcheck:
       disable: true
+    # tempo para terminar o passo atual ao atualizar; se passar disso o job volta para a fila
+    stop_grace_period: 2m
     deploy:
       mode: replicated
-      replicas: 1
+      replicas: 1   # um vídeo por vez
       placement:
         constraints:
           - node.role == manager
       restart_policy:
         condition: any
         delay: 10s
+      resources:
+        limits:
+          memory: 2G
+          cpus: "1.5"
 
   db:
     image: postgres:16-alpine

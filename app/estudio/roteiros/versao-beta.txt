@@ -1,0 +1,18 @@
+titulo: Você não é um bug, é versão beta
+tema: devocional
+musica: esperanca
+legenda: Deus não lança e abandona. Ele termina o que começa. 🚧💛
+hashtags: #proposito #devocional #filipenses #autoestima #codigodafe
+# estudio
+[=david@50x1.5.aponta; titulo:VOCÊ NÃO É UM *BUG*] Escuta isso: você não é um erro. Você está em *desenvolvimento*.
+# quarto_dev
+[=triste_hoje@34x1.25.triste; *bug@74x1.2; erro:FALHA ENCONTRADA|de novo a mesma falha?] Você olha para dentro e só vê falha. De novo aquele *erro*. De novo aquela queda.
+# obra
+[=trabalhador@28x1.1.martela; =david@70x1.15.pensa; barra:Obra em andamento|62] Mas visita uma obra no meio do caminho. Tem poeira, tem *bagunça*. Ninguém diz que deu errado. Diz que não acabou.
+# manha | Filipenses 1:6
+[=david@50x1.35.le; verso:@Fp 1:6|completará] E olha a promessa. Quem começou foi *Deus*. E ele termina!
+# aldeia
+[=oleiro@30x1.2.lava; =vaso_barro@72x1.4; b:O OLEIRO NÃO JOGA FORA. ELE REFAZ.] Como o oleiro com o vaso: não joga o barro fora. Ele *refaz*.
+# estudio
+[=david@50x1.5.explica; codigo:voce.md|versão: beta / autor: Deus / status: em andamento / entrega: garantida] Versão beta. Autor: *Deus*. Entrega: garantida.
+[david.coracao; siga:@] Manda para alguém que está se achando um erro. E segue o Código da Fé.

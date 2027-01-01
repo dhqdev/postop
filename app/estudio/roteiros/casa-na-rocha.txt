@@ -1,0 +1,20 @@
+titulo: Jesus já falava de arquitetura
+tema: parabolas
+musica: caminho
+legenda: Projeto bonito sem base cai na primeira chuva. Jesus explicou isso muito antes da gente falar em arquitetura. 🪨
+hashtags: #parabolas #fe #arquiteturadesoftware #biblia #codigodafe
+# estudio
+[=david@50x1.5.aponta; titulo:SEU PROJETO ESTÁ NA *AREIA*?] Jesus explicou o que é uma boa *arquitetura* dois mil anos antes do primeiro computador.
+# praia | Mateus 7
+[=homem@24x1.1.martela; =casa2@66,-20x1.1; =sol@84,16x.9; b:O PRIMEIRO TINHA PRESSA] Um homem construiu a casa na *areia*. Ficou pronta rapidinho. Ficou linda!
+# montes
+[=trabalhador@24x1.1.martela; *casa_rocha@66,-10x1.2; b:O SEGUNDO CAVOU ATÉ A ROCHA] O outro cavou fundo, até achar *rocha*. Demorou. E ninguém curte foto de alicerce, né?
+# tempestade
+[=casa2@24,-10; =casa_rocha@72,-10; fx chuva; fx vento; v:AÍ VEIO A CHUVA] Aí veio a tempestade. A mesma chuva, para os *dois*. [-casa2^; fx treme; som trovao .5] Uma casa caiu. [zoom casa_rocha 1.4] A outra nem balançou.
+# quarto_dev
+[=david@30x1.2.explica; *notebook@74x1.3; codigo:vida.config|imagem = "ok" / seguidores = 10000 / fundação = None  # perigo] Na tecnologia é igual. O sistema pode ser lindo por fora. Sem base, *cai* no primeiro pico de acesso.
+# montes | Mateus 7:24
+[=david@50x1.35.le; verso:@Mt 7:24|pratica] E qual é a base? Jesus respondeu: ouvir as palavras dele e *praticar*.
+# estudio
+[=david@50x1.5.fala; lista:OUVIR É O DOWNLOAD/PRATICAR É INSTALAR] Ouvir é só o download. [item+] Praticar é *instalar*. [item+]
+[david.oferece; siga:@] Qual parte da sua casa está pedindo rocha hoje? Me conta aqui, e segue o Código da Fé.

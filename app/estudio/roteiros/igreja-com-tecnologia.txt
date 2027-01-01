@@ -1,0 +1,20 @@
+titulo: 4 tecnologias grátis para a sua igreja
+tema: ferramentas
+musica: codigo
+legenda: Não precisa de dinheiro, precisa de alguém com vontade. Salva e manda para o seu líder. ⛪📱
+hashtags: #igreja #ministerio #tecnologia #midiacrista #codigodafe
+# igreja_hoje
+[=david@50x1.4.conta4; titulo:4 FERRAMENTAS *GRÁTIS* PARA SUA IGREJA] Quatro ideias de tecnologia para a sua igreja. Todas de *graça*.
+# celula
+[=pastor@28x1.15.explica; *planilha@72x1.4; b:1. PLANILHA COMPARTILHADA] Primeira: uma *planilha* online para a escala de voluntários. Acabou o ninguém me avisou.
+# igreja
+[=jovem@28x1.15.mostra; *qr@72x1.5; b:2. QR CODE NA ENTRADA] Segunda: um QR code na porta. O visitante aponta a câmera e já deixa o nome e o pedido de *oração*.
+# estudio
+[=lider@30x1.15.grava; *camera@74x1.2; b:3. UM CELULAR E UM TRIPÉ] Terceira: transmitir o culto com *um* celular. Quem está doente ou longe consegue participar.
+# celula
+[=vovo_f@30x1.15.celular; =menina_tec@62x1.15.mostra; *celular_chat@84x1.1; b:4. LISTA DE TRANSMISSÃO] Quarta: uma mensagem com o *devocional* do dia. E peça para um jovem ensinar os mais velhos a usar.
+# estudio
+[=david@50x1.5.nega; erro:CUIDADO|nunca exponha dados das pessoas] Um cuidado: guarda bem os *dados* das pessoas. Pedido de oração não é fofoca.
+# estudio | 1 Coríntios 9:22
+[=david@50x1.4.coracao; frase:Tecnologia não substitui abraço. Ela ajuda a chegar nele.] Tecnologia não substitui o *abraço*. Ela ajuda a chegar nele.
+[david.joinha; siga:@] Manda para o seu líder, e segue o Código da Fé.

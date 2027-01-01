@@ -5,7 +5,7 @@ export ROLE
 case "$ROLE" in
   api)
     exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*' \
-      --workers "${API_WORKERS:-2}"
+      --workers "${API_WORKERS:-1}"
     ;;
   worker)
     exec python -m app.worker

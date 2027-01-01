@@ -1,4 +1,4 @@
-"""Pipeline 3D completo: roteiro pela IA (simulada, sem rede) e cenas pelo motor 3D próprio."""
+"""Geradores antigos (3D genérico e animação 2D): fora da plataforma, ligados aqui só para o teste."""
 
 import shutil
 
@@ -11,6 +11,15 @@ from app.openrouter import OpenRouter
 from app.worker import JobRunner, claim_next
 
 pytestmark = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg ausente")
+
+
+@pytest.fixture(autouse=True)
+def _old_pipelines(monkeypatch):
+    from app import worker
+    from app.pipelines import anim2d, prompt3d
+
+    monkeypatch.setitem(worker.PIPELINES, "prompt3d", prompt3d.run)
+    monkeypatch.setitem(worker.PIPELINES, "anim2d", anim2d.run)
 
 
 def _run_job(params: dict, kind: str = "prompt3d") -> tuple[dict, list[dict]]:

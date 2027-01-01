@@ -1,0 +1,22 @@
+titulo: José fez o maior backup do mundo antigo
+tema: herois
+musica: deserto
+legenda: Sete anos de fartura, sete de fome e um analista de dados cheio do Espírito. 🌾📊
+hashtags: #jose #planejamento #fe #dados #codigodafe
+# estudio
+[=david@50x1.5.explica; titulo:O MAIOR *BACKUP* DO MUNDO ANTIGO] Um ex-preso salvou um império inteiro com uma ideia simples: *backup*.
+# palacio_egito | Gênesis 41
+[=farao@30x1.15.duvida; =vaca@62x.9; =vaca_magra@82x.9; b:O SONHO DO FARAÓ] O faraó sonhou com sete vacas gordas e sete vacas *magras*. Ninguém do palácio conseguiu ler aqueles dados.
+# prisao
+[=jose_preso@50x1.35.ora; b:TRAÍDO, VENDIDO E PRESO] Aí lembraram do *José*. Vendido pelos irmãos. Preso sem culpa. Mas com Deus do lado.
+# palacio_egito | Gênesis 41:16
+[=jose_egito@30x1.2.explica; =farao@76x1.05; verso:@Gn 41:16|Deus] E olha a primeira coisa que ele disse. Não puxou o crédito para *ele*.
+# egito
+[=jose_egito@28x1.2.mostra; grafico:O PLANO DE JOSÉ|Fartura 90, Fome 25] José leu o gráfico: sete anos de sobra, sete de falta. E propôs *guardar* um quinto de toda a colheita.
+# trigal
+[=servo@24x1.05.carrega:saco; =saco@58x1.2; =saco#2@74x1.1; =feixe@88; barra:Celeiros cheios|100] Encheram os celeiros até perder a *conta*.
+# campo_seco
+[=povo@66,-10x.95; =jose_egito@24x1.15.oferece:pao; ok:RESTAURAÇÃO CONCLUÍDA|ninguém ficou sem pão] Quando a fome chegou, tinha pão. Até para os *irmãos* que venderam ele.
+# estudio
+[=david@50x1.5.coracao; frase:Deus usa até o lugar errado para preparar você.] A prisão de José foi o *ambiente de testes* do palácio. O seu dia difícil também pode ser.
+[david.joinha; siga:@] Salva este vídeo para um dia de vacas magras. E segue o Código da Fé.

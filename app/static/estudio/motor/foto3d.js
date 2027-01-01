@@ -68,6 +68,7 @@
     };
     return {
       tipo: 'gente', fotos: true, alt: ALT, larg: 104, topo: () => ALT,
+      meia: pose => { const p = CORPO[pose] || 'neutro', L = (p === 'fala' ? FALAS : [p]).map(q => D.corpo[corpoDe(roupa, q, 2)]).filter(Boolean); return L.length ? [max(...L.map(l => px - l[0])) * k, max(...L.map(l => l[0] + l[2] - px)) * k] : [70, 70]; },
       desenha(x, s) {
         const T = s.T + f0, deita = s.pose === 'dorme' || s.pose === 'caido' ? lim(s.up * 4) : 0, [pose, q] = gesto(s), arq = corpoDe(roupa, pose, q), l = arq && D.corpo[arq], ph = s.fase, anda = s.anda, resp = sin(T * 2.1) * .006, ex = s.ex || (Papel.POSE[s.pose] ? Papel.POSE[s.pose](T, 9).ex : '') || 'feliz';
         x.save(); if (deita) { x.translate(0, -30 * deita); x.rotate(-PI / 2 * deita * (s.dir || 1)); x.translate(0, 138 * deita); }
@@ -92,6 +93,7 @@
     const foto = (x, q) => { const l = D.poses[q] || D.caras[q], im = l && pega(`${base}elenco/${n}.${q}.webp`); if (im) x.drawImage(im, (l[0] - D.pe[0]) * k, (l[1] - D.pe[1]) * k, l[2] * k, l[3] * k); return !!im; };
     return {
       tipo: 'gente', fotos: true, alt, larg: 96 * (D.esc || 1), r: { menino: (D.esc || 1) < .9 }, topo: () => alt,
+      meia: pose => { const q = GESTO[pose] || 'gesto', l = D.poses[q] || Object.values(D.poses)[0]; return [(D.pe[0] - l[0]) * k, (l[0] + l[2] - D.pe[0]) * k]; }, // quanto a foto ocupa para cada lado
       desenha(x, s) {
         const T = s.T + f0, quer = GESTO[s.pose] || 'gesto', p = D.poses[quer] ? quer : Object.keys(D.poses)[0], deita = s.pose === 'dorme' || s.pose === 'caido' ? lim(s.up * 4) : 0, ph = s.fase, anda = s.anda, ex = s.ex || (Papel.POSE[s.pose] ? Papel.POSE[s.pose](T, 9).ex : '') || 'feliz', resp = sin(T * 2.1) * .007, est = s.up < .32 && s.up > 0 ? sin(lim(s.up / .32) * PI) * .05 : 0, ritmo = s.fala ? sin(T * 5.4) * .022 : sin(T * 1.2) * .012;
         x.save(); if (deita) { x.translate(0, -30 * deita); x.rotate(-PI / 2 * deita * (s.dir || 1)); x.translate(0, 112 * deita); }

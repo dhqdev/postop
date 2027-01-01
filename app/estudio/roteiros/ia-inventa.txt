@@ -8,7 +8,7 @@ hashtags: #ia #biblia #fakenews #bereanos #codigodafe
 # rede
 [=david@28x1.2.celular; =robo@74x1.2.joinha; chat:Você: tem versículo sobre isso? / IA: Sim! Está em Habacuque 7:14] Ela responde com toda a certeza do mundo. Só que Habacuque tem só *três* capítulos!
 # circuito
-[=robo@50x1.4.duvida; ~interroga@30,40; ~interroga#2@70,38; b:ISSO SE CHAMA ALUCINAÇÃO] Isso se chama *alucinação*. Ela não mente por maldade. Ela completa o texto com o que parece certo.
+[=robo@50x1.4.duvida; ~interroga@15,37; ~interroga#2@85,35; b:ISSO SE CHAMA ALUCINAÇÃO] Isso se chama *alucinação*. Ela não mente por maldade. Ela completa o texto com o que parece certo.
 # aldeia | Atos 17
 [=paulo@26x1.1.explica; =povo2@64x1.05.le; =povo4@82,-10x1.05.le; b:A CIDADE DE BEREIA] Agora olha os cristãos de Bereia. O pregador era o apóstolo *Paulo*. E mesmo assim eles foram conferir!
 # igreja | Atos 17:11

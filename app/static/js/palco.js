@@ -218,7 +218,7 @@ function cenaDe(tipo, nome, look = "papel") {
   const d3 = look !== "papel"; // no 3D o apresentador é mais alto: a câmera abre
   if (tipo === "fundo") return { fundo: nome, roteiro: "Uma cena.", corte: [0, .12, 1] };
   if (tipo === "gente") return { fundo: "estudio", roteiro: `[=${nome}@50x1.7] ${FALA_MUDA}`, corte: d3 && ["david", "golias"].includes(nome) ? [.1, .15, .8] : [.14, .28, .72] };
-  if (tipo === "formato") return { fundo: "campo", roteiro: `[=david@31x1.62.acena; =noe@74x1.56] ${FALA_MUDA}`, corte: [.06, .262, .88], op: { formato: nome, camera: "parada" } };
+  if (tipo === "formato") return { fundo: "campo", roteiro: `[=david@29x1.48.acena; =noe@71x1.4] ${FALA_MUDA}`, corte: [.06, .262, .88], op: { formato: nome, camera: "parada" } };
   if (tipo === "grupo") return { fundo: "campo", roteiro: `[=${nome}@50x1.25] ${FALA_MUDA}`, corte: [.02, .36, .96] };
   if (tipo === "coisa") return { fundo: "estudio", roteiro: `[=${nome}@50x1.5] ${FALA_MUDA}`, corte: [.1, .3, .8] };
   if (tipo === "pose") return { fundo: "estudio", roteiro: `[=david@50x1.7.${nome}] ${FALA_MUDA}`, corte: d3 ? [.06, .13, .88] : [.1, .26, .8] };

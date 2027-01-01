@@ -199,7 +199,7 @@ function mexeCena(q, i, b) {
   const L = E.r.cenas, c = L[i], ta = i >= 0 ? $(`.cena[data-i="${i}"] textarea`) : null, look = E.look === "ia" ? "3d" : E.look;
   const redesenha = (foco) => { abaRoteiro($("#ed-aba")); mudou(true); if (foco != null) { const x = $(`.cena[data-i="${foco}"]`); x?.scrollIntoView({ block: "center", behavior: "smooth" }); } };
   if (q === "nova") { if (L.length >= 20) return toast("São no máximo 20 cenas.", true); L.splice(Math.max(1, L.length - 1), 0, { fundo: "campo", etiqueta: "", texto: "[=david@50x1.4.explica] Escreva a fala desta cena." }); return redesenha(Math.max(1, L.length - 2)); }
-  if (q === "ver") { E.palco.toca(i); if (celular()) $("#ed-palco").scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+  if (q === "ver") return tocaPrevia(i);
   if (q === "sobe" || q === "desce") { const j = i + (q === "sobe" ? -1 : 1); if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; return redesenha(j); }
   if (q === "copia") { L.splice(i + 1, 0, { ...c }); return redesenha(i + 1); }
   if (q === "tira") { if (L.length < 2) return toast("O vídeo precisa de pelo menos uma cena.", true); L.splice(i, 1); return redesenha(Math.min(i, L.length - 1)); }
@@ -322,7 +322,7 @@ function painelVoz() {
     $("#narrar").onclick = (e) => ocupa(e.currentTarget, "Narrando…", narra).catch((x) => toast(x.message, true)); return;
   }
   const falta = E.r.cenas.filter((_, i) => !E.vozes[i]).length;
-  el.innerHTML = `<div class="callout ok" style="margin-top:16px">${ic("mic")}<div>Leia cada cena com calma, num lugar silencioso. ${falta ? `Faltam ${plural(falta, "cena", "cenas")}. O que você não gravar sai com a voz ${VOZ_NOME[valor("voice")] || "do sistema"}.` : "Todas as cenas já têm a sua voz."}</div></div>
+  el.innerHTML = `<div class="callout ok" style="margin-top:16px">${ic("mic")}<div>Leia cada cena com calma, num lugar silencioso. ${falta ? `${falta === 1 ? "Falta" : "Faltam"} ${plural(falta, "cena", "cenas")}. O que você não gravar sai com a voz ${VOZ_NOME[valor("voice")] || "do sistema"}.` : "Todas as cenas já têm a sua voz."}</div></div>
     <ol class="tele">${E.r.cenas.map((c, i) => { const g = E.vozes[i]; return `<li data-i="${i}"><p>${esc((E.prontas[i]?.fala || falada(c.texto)))}</p><div class="row"><button type="button" class="btn small ${g ? "" : "primary"}" data-v="grava">${ic("mic", "sm")} ${g ? "Regravar" : "Gravar"}</button>
       ${g ? `<button type="button" class="btn small" data-v="ouve">${ic("play", "sm")} Ouvir (${fmtDur(g.dur)})</button><button type="button" class="icon-btn danger" data-v="apaga" aria-label="Apagar gravação da cena ${i + 1}">${ic("trash")}</button>` : ""}<label class="btn small ghost sobe">Enviar arquivo<input type="file" name="arquivo" accept="audio/*,video/mp4" hidden></label>${g?.mudou ? `<span class="warn-text small">${ic("alert", "sm")} o texto mudou depois</span>` : ""}</div></li>`; }).join("")}</ol>`;
   $(".tele").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; const i = +b.closest("li").dataset.i, q = b.dataset.v;
@@ -356,10 +356,12 @@ const gravador = {
 async function carregaFalas() {
   const e = E, d = await api(`/api/episodios/${e.ep.id}/falas`).catch(() => null); if (!d || e !== E) return d; e.falas = d.cenas; e.comVoz = true; await poePalco(); return d;
 }
+/* toca e, no celular, sobe a tela até a prévia */
+function tocaPrevia(i) { E.palco.toca(i); if (celular()) $("#ed-palco").scrollIntoView({ block: "start", behavior: "smooth" }); }
 async function narra() {
   const e = E; if (e.sujo) await grava(e); let d = await carregaFalas();
   if (d?.falta) { const { job_id } = await post(`/api/episodios/${e.ep.id}/narrar`); for (;;) { await espera(1500); if (e !== E) return; const j = await api(`/api/jobs/${job_id}`); const b = $("#narrar"); if (b) b.innerHTML = `<span class="roda"></span>${j.status === "queued" ? "Na fila…" : esc(j.stage || "Narrando…")}`; if (j.status === "error") throw new Error(j.error); if (["done", "canceled"].includes(j.status)) break; } d = await carregaFalas(); }
-  if (e === E) e.palco.toca(0);
+  if (e === E) tocaPrevia(0);
 }
 
 /* ------------------------------------------------------------ aba Postagem */

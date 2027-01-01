@@ -391,7 +391,8 @@ def corpo(r):
         out += [ring((0, -.01, .985), .215, .068, m2, (.16, 0, 0), (1, .95, 1)), drape(frente, lambda u, v: ((u - .5) * (.40 - .10 * v), .44 + .17 * v), .016, m2, 10, 6, .016)]
         q = frente.front(0, .74, .022)
         w = V('#ffffff', .4, .3, 0)
-        out += [*cruzinha(0, q.y, .74, .15, V(OURO, .3, .5, 0)), *[tube([(s * .095, q.y + .006, .80), (s * .155, q.y + .016, .74), (s * .095, q.y + .006, .68)], .014, w) for s in (-1, 1)]]
+        if r.get('marca', True):
+            out += [*cruzinha(0, q.y, .74, .15, V(OURO, .3, .5, 0)), *[tube([(s * .095, q.y + .006, .80), (s * .155, q.y + .016, .74), (s * .095, q.y + .006, .68)], .014, w) for s in (-1, 1)]]
     if tipo in ('camiseta', 'vestido'):
         out.append(ring((0, 0, 1.0), .175, .028, pano(blend(c1, '#ffffff', .2)), (.1, 0, 0), (1, .9, 1)))
         if tipo == 'camiseta':
@@ -558,7 +559,7 @@ ELENCO = {
     'avo': dict(pele=1, cabelo=('coque', '#dcd8e6'), roupa=('vestido', '#8f7bff', '#ffffff'), oculos='#c98a1b', sob='#bdb7cc'),
     'avô': dict(pele=2, cabelo=('calvo', '#dcd8e6'), barba=('curta', '#e9e6f0'), roupa=('social', '#6aa6d8'), calca='#7a6a5a', sapato='#5a3a26', oculos='#5a3a26'),
     'chefe': dict(pele=1, cabelo=('curto', '#7a4a2c'), roupa=('terno', '#4a4f63', '#ffc233'), calca='#4a4f63', sapato='#241813'),
-    'hacker': dict(pele=2, cabelo=('curto', PRETO), roupa=('moletom', '#26293d'), cabeca=('capuz', '#26293d'), olhos='maus', sombra='#443f63', sob='#1b1d2c', item='notebook', calca='#1b1d2c', sapato='#1b1d2c'),
+    'hacker': dict(pele=2, cabelo=('curto', PRETO), roupa=('moletom', '#26293d'), marca=False, cabeca=('capuz', '#26293d'), olhos='maus', sombra='#443f63', sob='#1b1d2c', item='notebook', calca='#1b1d2c', sapato='#1b1d2c'),
 
     # povo da Bíblia: mesmos nomes do elenco de papel, para o mesmo roteiro servir nos dois visuais
     'adao': dict(pele=3, cabelo=('curto', PRETO), barba=('curta', PRETO), roupa=('pele', '#5aa356')),

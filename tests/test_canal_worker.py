@@ -160,6 +160,22 @@ const { abre } = require('./palco.js');
 """
 
 
+VILAO = """
+const { abre } = require('./palco.js');
+(async () => {
+  const P = abre(), G = P.GENTE, liso = G.hacker; P.escala(.5);
+  const verdes = async () => {
+    const q = await P.prepara({ ref: 'x-4', passo: 3, look: 'papel', fundo: 'noite', etiqueta: '', op: { formato: 'classico', camera: 'parada', legendas: false }, roteiro: '[=hacker@50x2.parado] Oi, gente, tudo bem?' });
+    q.quadro(1); const d = q.canvas.getContext('2d').getImageData(140, 300, 80, 110).data; let n = 0;
+    for (let i = 0; i < d.length; i += 4) n += d[i + 1] > 150 && d[i] < 140 && d[i + 2] < 190;
+    return n;
+  };
+  const sem = await verdes(); G.hacker = liso.replace('marca:nao ', ''); const com = await verdes(); G.hacker = liso;
+  console.log(JSON.stringify({ sem, com, escondido: !P.catalogo('papel').coisas.includes('notebook_costas_liso') }));
+})();
+"""
+
+
 def _no_motor(codigo: str):
     r = subprocess.run(
         [filme.node(), "-e", codigo], cwd=filme.AQUI, capture_output=True, text=True, timeout=120, check=True
@@ -177,6 +193,13 @@ def test_no_teatro_de_sombras_o_fogo_fica_aceso():
     r = _no_motor(LUZ_NA_SOMBRA)
     assert r["pedra"][0] < 150, r  # a pedra é só a silhueta escura
     assert r["fogueira"][1] > 500, r  # o fogo continua com a cor dele
+
+
+@precisa_motor
+def test_o_vilao_nao_veste_a_marca_do_canal():
+    r = _no_motor(VILAO)
+    assert r["sem"] == 0 and r["com"] > 40, r  # moletom liso; com a marca, o verde dela apareceria
+    assert r["escondido"]  # o notebook liso é só dele: não entra na lista que a IA usa
 
 
 @precisa_motor

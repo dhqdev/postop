@@ -212,8 +212,9 @@ def catalogo() -> dict:
         return {}
 
 
-def nomes(tipo: str) -> list[str]:
-    c = catalogo().get("papel", {})
+def nomes(tipo: str, look: str = "papel") -> list[str]:
+    """Tudo que o visual sabe desenhar. Nos visuais 3D, só os objetos que existem em 3D."""
+    c = catalogo().get(look) or catalogo().get("papel", {})
     if tipo == "coisas":
         return [*c.get("coisas", []), *c.get("ceu", []), *c.get("bichos", [])]
     return list(c.get(tipo, []))

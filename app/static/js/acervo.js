@@ -36,8 +36,9 @@ async function nomesDe(tipo, look) {
   if (tipo === "formato") return c.formatos; if (tipo === "passagem") return Papel.catalogo(look).passagens;
   if (tipo === "cartao") return Object.keys(CARTOES).filter((k) => c.blocos.includes(k) || k === "lista");
   const vivo = (n) => n.startsWith("mascote_"); let l = tipo === "mascote" ? c.gente.filter(vivo) : tipo === "gente" ? c.gente.filter((n) => !vivo(n)) : c[TIPOS[tipo][2]];
-  if (look !== "papel") { // no 3D: primeiro o que tem foto de verdade; cenário repetido não aparece
+  if (look !== "papel") { // no 3D: primeiro o que tem foto própria, depois os outros nomes da mesma foto; o que só existe em papel e cenário repetido não aparecem
     const m = await Mini.pecas3d(); if (tipo === "fundo") return l.filter((n) => n in (m.cenarios || {}));
+    if (["coisa", "bicho", "ceu"].includes(tipo)) { await Papel.leMapa3d(); l = Papel.catalogo(look)[TIPOS[tipo][2]]; }
     const tem = ["gente", "mascote"].includes(tipo) ? m.elenco : ["coisa", "bicho", "ceu"].includes(tipo) ? m.pecas : null;
     if (tem) l = [...l].sort((a, b) => (b in tem) - (a in tem));
   }

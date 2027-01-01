@@ -113,6 +113,7 @@ def escreve_roteiro(
         tamanho=pedido.get("tamanho", "curto"),
         produto=produto,
         evitar=evitar,
+        look=ep.look,
     )
     return r, avisos, usd
 

@@ -47,6 +47,6 @@ async function foto() {
   fs.writeFileSync(saida, saida.endsWith('.png') ? q.canvas.toBuffer('image/png') : q.canvas.toBuffer('image/jpeg', 90)); diz({ pronto: saida, dur: q.DUR, erros: q.cena.erros });
 }
 
-async function catalogo() { const P = abre(), r = {}; for (const k of Object.keys(P.LOOKS)) r[k] = P.catalogo(k); diz(r); }
+async function catalogo() { const P = abre(), r = {}; await P.leMapa3d(); for (const k of Object.keys(P.LOOKS)) r[k] = P.catalogo(k); diz(r); }
 
 ({ plano, filma, foto, catalogo })[modo]?.().then(() => process.exit(0), e => { diz({ erro: String(e && e.stack || e).slice(0, 1500) }); process.exit(1); }) ?? (diz({ erro: 'modo desconhecido: ' + modo }), process.exit(2));

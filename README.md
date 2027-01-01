@@ -56,8 +56,8 @@ de um vídeo por vez, em prioridade baixa e com um núcleo. Medido com vídeos d
 
 | | |
 |---|---|
-| Memória durante a gravação | perto de 1 GB, só enquanto grava |
-| Tempo | 1 a 3 minutos num núcleo de servidor x86. Num núcleo ARM da Oracle, conte o dobro (estimativa, ainda não medida) |
+| Memória durante a gravação | até 1,2 GB, só enquanto grava |
+| Tempo | numa máquina ARM do GitHub com 1,5 núcleo, perto de 3 minutos em Papel e Estúdio 3D e 4 em Cinema. O processador da sua VM pode ser mais lento |
 | Tamanho do vídeo | 10 a 25 MB |
 
 A tela mede o ritmo da sua máquina e passa a prever o tempo real. Em **Configurações** você escolhe 720p, horários em

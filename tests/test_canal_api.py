@@ -1,6 +1,7 @@
 """Rotas do canal: roteiros, episódios, ideias, produtos, custos, piloto e página de links."""
 
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -167,6 +168,40 @@ def test_escrever_com_ia(cli, monkeypatch):
     assert d["roteiro"]["cenas"] and d["roteiro"]["tema"] == "parabolas" and 0 < d["brl"] < 0.05
     assert d["roteiro"]["hashtags"].startswith("#codigodafe")
     assert cli.get("/api/custos").json()["mes_usd"] == pytest.approx(0.0014)
+
+
+def test_ia_recebe_so_objetos_que_o_visual_tem_em_3d(cli, monkeypatch):
+    base = next(r for r in prontos() if r["tema"] == "parabolas")
+    pedidos = []
+
+    def fabrica(job_id=None, episode_id=None, nota=""):
+        def fala(system, user, max_tokens):
+            pedidos.append(system)
+            return {k: base[k] for k in ("titulo", "legenda", "hashtags", "cenas")}, 0.0014, "modelo/teste"
+
+        return fala
+
+    monkeypatch.setattr(canal, "conversa", fabrica)
+    so_papel = set(nomes("coisas")) - set(nomes("coisas", "3d"))
+    assert so_papel and len(so_papel) < len(nomes("coisas")) / 5  # quase tudo já tem foto 3D
+    for visual in ("papel", "3d", "cinema"):
+        r = cli.post("/api/roteiros/escrever", json={"tema": "parabolas", "visual": visual})
+        assert r.status_code == 200
+        lista = next(x for x in pedidos[-1].splitlines() if x.startswith("OBJETOS E BICHOS")).split(": ")[1]
+        assert (so_papel <= set(lista.split())) == (visual == "papel"), visual
+
+
+def test_roteiros_prontos_so_usam_objetos_com_foto_3d():
+    todos, em_3d = set(nomes("coisas")), set(nomes("coisas", "3d"))
+    planos = {
+        (r["slug"], m)
+        for r in prontos()
+        for c in r["cenas"]
+        for deixa in re.findall(r"\[([^\]]*)\]", c["texto"])
+        for m in re.findall(r"(?:^|;)\s*[<>^_*~=|%]([a-z][a-z0-9_]*)", deixa)
+        if m in todos and m not in em_3d
+    }
+    assert not planos
 
 
 def test_escrever_sem_chave_explica(cli):

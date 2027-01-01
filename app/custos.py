@@ -84,8 +84,8 @@ MODOS_IA = {
     "video": "IA em vídeo",
 }
 
-# quadros por segundo desenhados até a VM mostrar o ritmo dela
-RITMO_PADRAO = {"papel": 9.0, "cinema": 9.0, "3d": 11.0, "ia": 9.0}
+# quadros por segundo desenhados até a VM mostrar o ritmo dela (medido na máquina ARM do GitHub, com folga)
+RITMO_PADRAO = {"papel": 9.0, "cinema": 6.0, "3d": 10.5, "ia": 9.0}
 
 
 # ------------------------------------------------------------------ dólar

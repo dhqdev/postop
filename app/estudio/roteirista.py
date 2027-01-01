@@ -81,8 +81,8 @@ REGRAS DE CENA
 - Pelo menos um versículo com verso:@ ou {ref}, com referência que você tem certeza que existe."""
 
 
-def _listas() -> str:
-    c = {k: " ".join(nomes(k)) for k in ("fundos", "grupos", "coisas", "poses", "caras", "fx")}
+def _listas(look: str = "papel") -> str:
+    c = {k: " ".join(nomes(k, look)) for k in ("fundos", "grupos", "coisas", "poses", "caras", "fx")}
     vivos = [n for n in nomes("gente") if n.startswith("mascote_")]
     pessoas = " ".join(n for n in nomes("gente") if n not in vivos)
     return (
@@ -109,13 +109,14 @@ def escreve(
     tamanho: str = "curto",
     produto: dict | None = None,
     evitar: list[str] | None = None,
+    look: str = "papel",
 ) -> tuple[dict, list[str], float, str]:
-    """Escreve um roteiro novo. Devolve (roteiro, avisos, US$ gastos, modelo)."""
+    """Escreve um roteiro novo, com as peças que o visual tem. Devolve (roteiro, avisos, US$ gastos, modelo)."""
     t = TEMA.get(tema)
     if t is None:
         raise RoteiroErro("Tema desconhecido.")
     (menos, mais), cenas, tempo = TAMANHOS.get(tamanho, TAMANHOS["curto"])
-    sistema = f"{PERSONA}\n\n{FORMATO}\n\n{_listas()}"
+    sistema = f"{PERSONA}\n\n{FORMATO}\n\n{_listas(look)}"
     pedido = [
         f"TEMA: {t.nome}. {t.pauta}",
         f"ASSUNTO: {assunto or 'escolha um assunto forte dentro do tema, por exemplo no estilo de: ' + '; '.join(t.exemplos)}",

@@ -285,6 +285,7 @@ class EscreverIn(BaseModel):
     angulo: str = Field("", max_length=2000)
     referencia: str = Field("", max_length=80)
     tamanho: str = Field("curto", pattern="^(curto|medio)$")
+    visual: str = Field("papel", max_length=20)
     produto_id: int | None = None
 
 
@@ -302,6 +303,7 @@ def escreve(data: EscreverIn, db: Session = Depends(get_db), _: str = User) -> d
             data.tamanho,
             canal.produto_dict(prod),
             canal.titulos_feitos(db),
+            data.visual,
         )
     except (RoteiroErro, OpenRouterError, canal.CanalErro, custos.OrcamentoErro) as exc:
         raise _erro(exc) from exc

@@ -83,7 +83,7 @@ async function formIa(q, vale) {
   $("#fi").addEventListener("submit", (ev) => {
     ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
     ocupa($("button.primary", ev.target), "Escrevendo… leva uns 20 s", async () => {
-      const r = await post("/api/roteiros/escrever", { ...f, produto_id: f.produto_id ? Number(f.produto_id) : null });
+      const r = await post("/api/roteiros/escrever", { ...f, visual: pref("look", "papel"), produto_id: f.produto_id ? Number(f.produto_id) : null });
       const e = await post("/api/episodios", { visual: pref("look", "papel"), tema: f.tema, titulo: r.roteiro.titulo, roteiro: r.roteiro, produto_id: f.produto_id ? Number(f.produto_id) : null, ideia_id: q.get("ideia") ? Number(q.get("ideia")) : null });
       toast(`Roteiro escrito por ${fmtBrl(r.brl)}`); vai(`/criar?id=${e.id}`);
     }).catch((e) => toast(e.message, true));

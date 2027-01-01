@@ -8,8 +8,10 @@ import os
 import sys
 import time
 
+import bichos
 import kit
 import pecas
+import pecas_mais
 from bpy_extras.object_utils import world_to_camera_view
 from kit import bpy
 
@@ -17,14 +19,15 @@ pasta, altura, n, *resto = sys.argv[1:]
 os.makedirs(pasta, exist_ok=True)
 PXU = int(altura) / 2
 parte = next((a for a in resto if '/' in a), '1/1')
-nomes = [a for a in resto if '/' not in a] or list(pecas.TODAS)
+TODAS = {**pecas.TODAS, **pecas_mais.TODAS, **bichos.TODAS}
+nomes = [a for a in resto if '/' not in a] or list(TODAS)
 i, t = map(int, parte.split('/'))
 LADO, DIST = 4.6, 9.5       # metros que a câmera enxerga na distância da peça
 
 
 def foto(nome):
     kit.reset()
-    pecas.TODAS[nome]()
+    TODAS[nome]()
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
     kit.studio(1.0, (0, 0, 1.0))
     cam = kit.camera((1.5, -9.2, 2.6), (0, 0, 1.08), 36 * DIST / LADO)

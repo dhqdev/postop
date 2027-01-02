@@ -5,7 +5,7 @@ const VERSAO = document.documentElement.dataset.v || "0";
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const state = { me: null, settings: null, canal: null, timer: null, queueTimer: null, videos: [], sai: null };
+const state = { me: null, settings: null, canal: null, saldo: null, timer: null, queueTimer: null, videos: [], sai: null };
 
 /* ------------------------------------------------------------ ícones (traço 1.75, 24x24) */
 const ICONS = {
@@ -74,6 +74,22 @@ const ICONS = {
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.75a4 4 0 0 1 8 0v2.75M12 14.5v2.25"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/>',
   help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.5"/><path d="M12 17h.01"/>',
+  flame: '<path d="M12 21c-4 0-6.75-2.75-6.75-6.5 0-3 1.75-5 3.25-6.75.25 1.5 1 2.5 2 3C10.25 7.5 11.5 4.75 14 3c-.25 2.5 1 4 2.5 5.75s2.25 3.5 2.25 5.75C18.75 18.25 16 21 12 21z"/>',
+  radar: '<path d="M20 12a8 8 0 1 1-8-8"/><path d="M16 12a4 4 0 1 1-4-4"/><path d="M12 12 19.5 4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  burst: '<path d="M12 2.75l2.1 4.4 4.65-1.9-1.4 4.75 4 2.25-4.4 1.9 1.3 4.85-4.5-1.75L12 21.5l-1.75-4.25-4.5 1.75 1.3-4.85-4.4-1.9 4-2.25-1.4-4.75 4.65 1.9z"/>',
+  bolt: '<path d="M13 2.75 5 13.5h6l-1 7.75L18.5 10H12.5z"/>',
+  vitral: '<path d="M6 20.5V10a6 6 0 0 1 12 0v10.5z"/><path d="M12 4v16.5M6 12.5h12"/>',
+  stamp: '<path d="M9 13.5c0-2-1.5-3-1.5-5.5a4.5 4.5 0 0 1 9 0c0 2.5-1.5 3.5-1.5 5.5"/><rect x="4.5" y="13.5" width="15" height="4" rx="1.25"/><path d="M5.5 20.75h13"/>',
+  news: '<path d="M3.75 4.75h13v13.5a2 2 0 0 0 2 2H5.75a2 2 0 0 1-2-2z"/><path d="M16.75 9h3.5v9.25a1.75 1.75 0 0 1-3.5 0M7 8.5h6.5M7 12h6.5M7 15.5h4"/>',
+  chalk: '<rect x="3" y="4" width="18" height="12.5" rx="1.75"/><path d="M6.5 12.5l3-4 2.5 3 2-2 3.5 3M8 20.5l1.5-4M16 20.5l-1.5-4"/>',
+  ruler: '<path d="M3.5 15.5 15.5 3.5l5 5-12 12z"/><path d="M7 12l1.75 1.75M10 9l2.5 2.5M13 6l1.75 1.75"/>',
+  gamepad: '<path d="M7.5 7h9a5 5 0 0 1 4.9 4l.6 4.25a2.6 2.6 0 0 1-4.6 2L15.5 15h-7l-1.9 2.25a2.6 2.6 0 0 1-4.6-2L2.6 11a5 5 0 0 1 4.9-4z"/><path d="M8 9.5v3M6.5 11h3M15 11h.01M17.5 11h.01"/>',
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.25"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.25"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.25"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.25"/>',
+  drop: '<path d="M12 3.25c3.5 4 6 7 6 10.25a6 6 0 0 1-12 0c0-3.25 2.5-6.25 6-10.25z"/><path d="M9 14a3 3 0 0 0 2.5 2.75"/>',
+  megaphone: '<path d="M4 9.75v4.5h3.5L18 19V5L7.5 9.75z"/><path d="M8 14.25l1.25 5.25h2.5l-1-4.25M20.75 10v4"/>',
+  scissors: '<circle cx="6.5" cy="6.5" r="2.75"/><circle cx="6.5" cy="17.5" r="2.75"/><path d="M8.75 8.25 20 17M8.75 15.75 20 7"/>',
+  wallet: '<path d="M4 8V7a2.5 2.5 0 0 1 2.5-2.5H17V8"/><rect x="4" y="8" width="16.5" height="12" rx="2.5"/><path d="M16 14h.01"/>',
+  sheet: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.75h17M9.5 9.5V20"/>',
   tool: '<path d="M14.5 6.5a4.25 4.25 0 0 1 5.5-1l-2.75 2.75 1.5 1.5L21.5 7a4.25 4.25 0 0 1-5.75 5.5L8 20.25a1.75 1.75 0 0 1-2.5-2.5z"/>',
 };
 const ic = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.sparkle}</svg>`;
@@ -160,13 +176,13 @@ function fmtQuando(iso) {
 function fmtUsd(n) {
   n = Number(n || 0);
   const digits = n > 0 && n < 0.995 ? (n < 0.01 ? 4 : 3) : 2;
-  return "US$ " + n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: digits });
+  return "US$\u00a0" + n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: digits });
 }
 /* centavos quebrados viram "menos de R$ 0,01" para não parecer de graça */
 function fmtBrl(n) {
   n = Number(n || 0);
-  if (n > 0 && n < 0.01) return "menos de R$ 0,01";
-  return "R$ " + n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (n > 0 && n < 0.01) return "menos de R$\u00a00,01";
+  return "R$\u00a0" + n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 const preco = (e) => e.usd > 0 ? fmtBrl(Math.max(e.brl, e.usd * e.dolar)) : "R$ 0,00";
 const fmtDur = (s) => { s = Math.round(Number(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -175,13 +191,20 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 /* os nomes do acervo não têm acento (viram código); aqui eles ganham de volta para aparecer na tela */
 const ACENTOS = Object.fromEntries(("abraão abençoa abraça adão água águas águia aliança anciãos andré arão araúna artesão árvore assírio assírios babilônia babilônio babilônios balaão balança balão balcão barnabé baú bebê belém berço bíblia cabeça café caído calendário calvário câmera cardápio cartão cemitério centurião céu chão código coração corações crachá crianças dragão dúvida débora egípcio egípcios eliú esaú escritório espaço estábulo estádio estêvão estúdio etíope faraó família gideão glória gráfico ídolo impressão incêndio incensário irmão irmãos irmãs isaías jacó jefté jericó jerusalém jó joão joás jônatas jordão josafá josé josué laboratório ladrão lâmpada lápide lázaro leão leãozinho líder lídia lírio ló luminária mãe mamãe maná manhã mão máquina médica médico miriã missionária moça moço moisés multidão música músico natã noé óculos onésimo palácio pão pãozinho paralítico pétalas pirâmide pó poço prisão púlpito prédio rádio relógio robô roboão ruína ruínas sabá salomão sandálias sansão satélite sério simeão sicômoro sofá tabernáculo tábuas telão telégrafo timóteo tomé três troféu túmulo túnica violão vírus viúva rã pássaros trovão absalão hamã amós lança âncora sarça estátua dança fumaça célula discípulos pássaro corça lê pé").split(" ").map((p) => [p.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), p]));
 Object.assign(ACENTOS, { arcoiris: "arco-íris", ebook: "e-book", casarocha: "casa na rocha", casab: "casa (outra)", cajadoalto: "cajado alto", sentatriste: "senta triste", abracae: "abraça alguém", apontae: "aponta (esquerda)", martelag: "martela forte", exclama: "exclamação", interroga: "interrogação", verm: "vermelha", nt: "(NT)", vovozinho: "vovozinho", solzinho: "solzinho", davizinho: "davi menino", ringlight: "ring light", qr: "QR code", ia: "IA", tv: "TV", vr: "óculos VR", popup: "pop-up" });
-const NOMES = { vovo_f: "vovó", vovo_m: "vovô", vovo: "vovó", x: "xis", g: "grande", oculos_vr: "óculos VR", pilar_verm: "pilar vermelho", luz: "lâmpada acesa", desliza: "página desliza", vira: "vira a página", furo: "recorte no papel", tiras: "tiras de papel", sobe: "página sobe", cai: "página cai", amassa: "amassa o papel", rasga: "rasga o papel", aviao: "avião de papel", feed: "rolagem do feed", lado: "para o lado", corte: "corte seco", giro: "giro de câmera", aro: "aro de luz", rola: "rolagem", funde: "uma vira a outra", clarao: "clarão", mergulho: "mergulho na cena", blocos: "blocos coloridos", g1: "gesto 1", g2: "gesto 2", g3: "gesto 3", g4: "gesto 4", g5: "gesto 5", g6: "gesto 6" };
+const NOMES = { vovo_f: "vovó", vovo_m: "vovô", vovo: "vovó", x: "xis", g: "grande", oculos_vr: "óculos VR", pilar_verm: "pilar vermelho", luz: "lâmpada acesa", desliza: "página desliza", vira: "vira a página", furo: "recorte no papel", tiras: "tiras de papel", sobe: "página sobe", cai: "página cai", amassa: "amassa o papel", rasga: "rasga o papel", aviao: "avião de papel", feed: "rolagem do feed", lado: "para o lado", corte: "corte seco", blocos: "blocos coloridos", pow: "estouro de gibi", quadrinhos: "quadrinhos", extra: "jornal girando", glitch: "interferência", varre: "risco de luz", iris: "círculo que fecha", mancha: "mancha de tinta", apaga: "apagador", carimbo: "carimbada", faixas: "faixas de cor", ziper: "zíper", enrola: "papel enrola", canal: "troca de canal", plantao: "plantão", g1: "gesto 1", g2: "gesto 2", g3: "gesto 3", g4: "gesto 4", g5: "gesto 5", g6: "gesto 6" };
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const bonito = (nome) => { const n = String(nome).replace(/^mascote_/, ""); return NOMES[n] || n.split("_").map((p) => { const [, a, d] = /^(.*?)(\d*)$/.exec(p); return (ACENTOS[a] || a) + (d ? ` ${d}` : ""); }).join(" ").trim(); };
 
-const KIND = { canal: "Vídeo do canal", narracao: "Narração", tiktok_post: "Post no TikTok", youtube: "Cortes (antigo)", anim2d: "Animação 2D (antigo)", prompt3d: "Vídeo 3D (antigo)" };
-const KIND_ICON = { canal: "film", narracao: "mic", tiktok_post: "send" };
-const LOOK = { papel: ["Papel", "layers"], cinema: ["Cinema", "film"], "3d": ["Estúdio 3D", "shapes"], ia: ["3D com IA", "sparkle"] };
+const KIND = { canal: "Vídeo do canal", narracao: "Narração", tiktok_post: "Post no TikTok", radar: "Radar de assuntos", youtube: "Cortes (antigo)", anim2d: "Animação 2D (antigo)", prompt3d: "Vídeo 3D (antigo)" };
+const KIND_ICON = { canal: "film", narracao: "mic", tiktok_post: "send", radar: "radar" };
+/* visual: [nome, ícone]; os dois últimos já não existem, mas continuam nos vídeos antigos */
+const LOOK = {
+  papel: ["Papel", "layers"], gibi: ["Gibi", "burst"], neon: ["Neon", "bolt"], vitral: ["Vitral", "vitral"], cordel: ["Cordel", "stamp"], jornal: ["Jornal", "news"], giz: ["Giz na lousa", "chalk"],
+  planta: ["Planta azul", "ruler"], game: ["Videogame", "gamepad"], hacker: ["Hacker", "code"], mosaico: ["Mosaico", "grid"], aquarela: ["Aquarela", "drop"], cartaz: ["Cartaz", "megaphone"], feltro: ["Feltro", "scissors"],
+  ia: ["Arte com IA", "sparkle"], "3d": ["Estúdio 3D (aposentado)", "shapes"], cinema: ["Cinema (aposentado)", "film"],
+};
+/* o último visual usado neste aparelho, se ele ainda existir */
+const lookPref = (k = "look") => { const v = pref(k, "papel"); return state.canal?.visuais.some((x) => x.key === v) ? v : "papel"; };
 const STATUS = {
   queued: "na fila", running: "gravando", done: "concluído", error: "erro", canceled: "cancelado",
   uploading: "enviando", processing: "TikTok processando", published: "publicado", inbox: "nos rascunhos",
@@ -258,19 +281,26 @@ async function loadSettings() {
 async function dadosCanal(novo = false) {
   if (novo || !state.canal) state.canal = await api("/api/canal");
   $$("[data-canal]").forEach((el) => { el.textContent = state.canal.nome; });
+  renderHealth();
   return state.canal;
 }
 const setting = (k) => state.settings?.fields.find((f) => f.key === k);
 const valor = (k) => setting(k)?.value ?? "";
 const temChave = () => Boolean(setting("openrouter_api_key")?.is_set);
+/* de onde veio o saldo mostrado */
+const FONTE_SALDO = { conta: "saldo da conta", informado: "pela sua conta", chave: "limite da chave" };
+const DESTINO = { rascunho: "rascunhos do app do TikTok", direto: "publicação direta", upload_post: "Upload-Post", nao: "só guardar aqui" };
 function renderHealth() {
-  const s = state.settings;
-  if (!s) return;
-  const key = temChave(), tk = s.tiktok.connected || (valor("publisher").startsWith("upload") && setting("upload_post_key")?.is_set);
+  if (!state.settings) return;
+  const key = temChave(), g = state.saldo, c = state.canal, pronto = c && !c.falta_para_postar, so = c?.publisher === "nao";
+  const ia = !key ? ["off", "IA sem chave"] : g?.brl == null ? ["on", "IA conectada"] : [g.pouco ? "off" : "on", g.pouco ? `Saldo baixo: ${fmtBrl(g.brl)}` : `Saldo da IA: ${fmtBrl(g.brl)}`];
+  const tk = so ? ["", "Só guarda os vídeos"] : pronto ? ["on", c.auto_post ? "Posta sozinho" : "TikTok conectado"] : ["off", "TikTok desconectado"];
   $("#health").innerHTML = `
-    <a href="#/configuracoes?aba=openrouter"><span class="dot ${key ? "on" : "off"}"></span>IA ${key ? "conectada" : "sem chave"}</a>
-    <a href="#/tiktok"><span class="dot ${tk ? "on" : "off"}"></span>TikTok ${tk ? "conectado" : "desconectado"}</a>`;
+    <a href="${key ? "#/custos" : "#/configuracoes?aba=openrouter"}"><span class="dot ${ia[0]}"></span>${ia[1]}</a>
+    <a href="#/tiktok"><span class="dot ${tk[0]}"></span>${tk[1]}</a>`;
 }
+/* pergunta o saldo ao OpenRouter (o servidor guarda a resposta por cinco minutos) */
+async function pedeSaldo(agora = false) { if (!temChave()) { state.saldo = null; return null; } state.saldo = await api(`/api/saldo${agora ? "?agora=true" : ""}`); renderHealth(); return state.saldo; }
 
 /* ------------------------------------------------------------ login */
 function showLogin() {
@@ -285,6 +315,7 @@ async function boot() {
   $("#version").textContent = "v" + state.me.version;
   await Promise.all([loadSettings().catch(() => {}), dadosCanal().catch(() => {})]);
   clearInterval(state.queueTimer); pollQueue(); state.queueTimer = setInterval(pollQueue, 8000);
+  pedeSaldo().catch(() => {}); // sem esperar: o painel abre mesmo que o OpenRouter demore
   route();
 }
 $("#login-form").addEventListener("submit", async (e) => {

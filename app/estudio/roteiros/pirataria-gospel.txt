@@ -1,0 +1,19 @@
+titulo: Baixar louvor pirata é pecado?
+tema: polemica
+musica: codigo
+gancho: Pirataria para *edificar* pode?
+legenda: "Mas é para a igreja!" Será que isso muda alguma coisa? E tem saída honesta e de graça. 🏴‍☠️🎵
+hashtags: #pirataria #louvor #honestidade #fe #codigodafe
+# quarto_dev
+[=david@29x1.25.vergonha; =notebook@74x1.3; titulo:BAIXAR LOUVOR *PIRATA* É PECADO?] Filme pirata, todo mundo sabe que é errado. Mas e se for um *louvor*? E se for um livro cristão?
+# rede
+[=mascote_pasta@50x1.25+esperto; >hacker@84x1.corre; busca:posso baixar sem pagar?|é para a glória de Deus / todo mundo faz / o autor já é rico] A gente arruma cada *desculpa* boa! É para a glória de Deus. Todo mundo faz. Ele nem vai sentir falta.
+# estudio
+[=cantora@27x1.15.microfone; =musico@73x1.15.toca; =microfone@50; b:TEM GENTE ATRÁS DA MÚSICA; fx notas] Só que atrás de uma música tem gente. Quem compôs, quem tocou, quem gravou. Todo mundo paga *aluguel*.
+# sinai | Êxodo 20:15
+[=moises@29x1.2.mostra:tabuas; =mascote_tabuas@74x1.1+serio; verso:@Ex 20:15|não furtará] Deus escreveu na pedra: não furtarás. E não colocou *asterisco* do lado, dizendo: menos se for gospel.
+# biblioteca
+[=david@50x1.4.conta3; lista:VERSÃO GRÁTIS, MAS OFICIAL/EMPRESTE OU DIVIDA COM AMIGOS/FALE COM O AUTOR] Não tem dinheiro? Tem *saída*. Ouve na versão grátis, mas oficial. [item+] Pega emprestado. [item+] Ou escreve para o autor e pede. Muitos dão de presente! [item+]
+# estudio | 1 Timóteo 5:18
+[=david@50x1.5.coracao; verso:@1Tm 5:18|digno do seu salário] Honrar quem trabalha também é *adoração*.
+[david.acena; siga:@] Você concorda ou discorda? Comenta com respeito. E segue o Código da Fé.

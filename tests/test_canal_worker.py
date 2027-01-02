@@ -536,6 +536,115 @@ def test_falha_no_post_devolve_o_video(monkeypatch):
     assert e.status == "pronto" and "spam_risk" in e.error
 
 
+def _post_que_falha(monkeypatch, erros):
+    """Cada tentativa de postar consome um erro da lista; quando acaba, o post dá certo."""
+    _falso_filme(monkeypatch)
+    monkeypatch.setattr(worker_mod, "POLL_INTERVAL", 0)
+    monkeypatch.setattr(tiktok, "publish_status", lambda pid: {"status": "SEND_TO_USER_INBOX"})
+    feitos = []
+
+    def publish(*a, **k):
+        feitos.append(k)
+        if len(feitos) <= len(erros):
+            raise erros[len(feitos) - 1]
+        return f"pub_{len(feitos)}"
+
+    monkeypatch.setattr(tiktok, "publish", publish)
+    st.set_many({"publisher": "auto", "tiktok_access_token": "tok"})
+    return feitos
+
+
+def _da_vez(eid: int) -> None:
+    """Adianta o relógio até o horário marcado deste vídeo."""
+    piloto._posta_os_da_hora(piloto.canal._utc(_ep(eid).scheduled_for) + timedelta(seconds=1))
+
+
+def test_todo_video_segue_sozinho_para_o_tiktok(monkeypatch):
+    """Sem marcar nada: o vídeo fica pronto e já vai, pelo caminho que estiver conectado."""
+    feitos = _post_que_falha(monkeypatch, [])
+    eid = _episodio()
+    _roda()
+    assert _ep(eid).status == "postando"
+    assert _roda()["status"] == "done" and _ep(eid).status == "postado"
+    assert feitos[0]["mode"] == "inbox"  # sem Upload-Post, o automático usa os rascunhos
+    st.set_many({"auto_post": "nao"})
+    eid = _episodio()
+    _roda()
+    assert _ep(eid).status == "pronto" and claim_next() is None
+
+
+def test_sem_tiktok_conectado_o_video_so_fica_pronto(monkeypatch):
+    _falso_filme(monkeypatch)
+    eid = _episodio()
+    assert _roda()["status"] == "done"
+    assert _ep(eid).status == "pronto" and not _ep(eid).error and claim_next() is None
+    # com horário marcado por você, o motivo aparece no próprio vídeo
+    eid = _episodio(scheduled_for=datetime.now(timezone.utc) + timedelta(hours=1))
+    _roda()
+    _da_vez(eid)
+    assert _ep(eid).status == "pronto" and "Conecte" in _ep(eid).error
+
+
+def test_post_que_cai_tenta_de_novo_sozinho(monkeypatch):
+    feitos = _post_que_falha(monkeypatch, [httpx.ConnectError("caiu"), httpx.ReadTimeout("demorou")])
+    eid = _episodio()
+    _roda()
+    for vez in (1, 2):
+        assert _roda()["status"] == "error"
+        e = _ep(eid)
+        assert (
+            e.status == "pronto"
+            and "Tento de novo sozinho" in e.error
+            and e.options["tentativas_post"] == vez
+        )
+        piloto._posta_os_da_hora(datetime.now(timezone.utc))
+        assert claim_next() is None  # espera a hora combinada
+        _da_vez(eid)
+    assert _roda()["status"] == "done"
+    e = _ep(eid)
+    assert e.status == "postado" and e.error == "" and "tentativas_post" not in e.options and len(feitos) == 3
+
+
+def test_desiste_depois_de_tres_quedas(monkeypatch):
+    feitos = _post_que_falha(monkeypatch, [httpx.ConnectError("caiu")] * 9)
+    eid = _episodio()
+    _roda()
+    for _ in range(3):
+        _roda()
+        _da_vez(eid)
+    _roda()
+    e = _ep(eid)
+    assert e.status == "pronto" and e.scheduled_for is None and len(feitos) == 4
+
+
+def test_erro_que_so_voce_resolve_nao_fica_insistindo(monkeypatch):
+    _post_que_falha(monkeypatch, [tiktok.TikTokError("faltou permissão", "scope_not_authorized")])
+    eid = _episodio()
+    _roda()
+    _roda()
+    e = _ep(eid)
+    assert e.status == "pronto" and e.scheduled_for is None and "permissão" in e.error
+
+
+def test_rascunhos_cheios_esperam_horas(monkeypatch):
+    _post_que_falha(monkeypatch, [tiktok.TikTokError("5 pendentes", "spam_risk_too_many_pending_share")])
+    eid = _episodio()
+    _roda()
+    _roda()
+    falta = piloto.canal._utc(_ep(eid).scheduled_for) - datetime.now(timezone.utc)
+    assert timedelta(hours=2, minutes=55) < falta <= timedelta(hours=3)
+
+
+def test_depois_de_entregue_nunca_posta_duas_vezes(monkeypatch):
+    """O TikTok recebeu e recusou: o post não volta sozinho para a fila."""
+    _post_que_falha(monkeypatch, [])
+    monkeypatch.setattr(tiktok, "publish_status", lambda pid: {"status": "FAILED", "fail_reason": "HTTP 500"})
+    eid = _episodio()
+    _roda()
+    assert _roda()["status"] == "error"
+    assert _ep(eid).status == "pronto" and _ep(eid).scheduled_for is None
+
+
 def test_geradores_antigos_foram_aposentados():
     with session_scope() as s:
         s.add(Job(kind="youtube", title="Cortes", params={}))

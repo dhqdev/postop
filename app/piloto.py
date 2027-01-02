@@ -2,6 +2,8 @@
 
 O worker chama `passo()` a cada minuto. Para cada horário que se aproxima, o piloto cria um episódio
 (tema e visual em rodízio), escreve ou reaproveita um roteiro, grava com antecedência e posta no horário.
+Os assuntos quentes (polêmica e atualidade) têm a maior parte da agenda, e o radar procura na web o que
+está acontecendo para eles nunca ficarem velhos.
 """
 
 from __future__ import annotations
@@ -16,12 +18,13 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import custos, rede
+from . import custos, publicador, rede, saldo
 from . import settings_store as st
 from .config import config
 from .db import Episode, Idea, Job, Product, Video, session_scope
-from .estudio.filme import FORMATOS, VISUAIS
-from .estudio.roteiro import TEMAS, prontos
+from .estudio import roteirista
+from .estudio.filme import FORMATOS, GRATIS, VISUAIS, formatos_do
+from .estudio.roteiro import QUENTES, TEMAS, prontos
 from .pipelines import canal
 
 log = logging.getLogger("postop.piloto")
@@ -30,14 +33,35 @@ PADRAO: dict = {
     "ligado": False,
     "horarios": ["19:00"],
     "dias": [0, 1, 2, 3, 4, 5, 6],  # 0 = segunda
-    "visuais": {"papel": 4, "3d": 1, "cinema": 1, "ia": 0},  # quantas vezes cada um entra no rodízio
-    "formatos": ["variado"],  # formatos de personagem do Papel, um por vídeo, em rodízio
+    # quantas vezes cada visual entra no rodízio (0 = não entra)
+    "visuais": {k: 2 if k == "papel" else 1 for k in GRATIS} | {"ia": 0},
+    "formatos": ["variado", "cabecao", "palito"],  # formatos de personagem, um por vídeo, em rodízio
     "ia_modo": "cenario",
     "roteiro": "prontos_ia",  # prontos_ia | prontos | ia
     "tamanho_roteiro": "curto",
-    "aprovar": "video",  # nenhuma | roteiro | video
+    "aprovar": "nenhuma",  # nenhuma | radar (só o que fala de notícia) | roteiro | video
     "antecedencia_h": 6,
     "produto_cada": 4,  # 0 = nunca
+    "quentes": 75,  # de cada 100 vídeos, quantos são de polêmica ou do momento
+    "radar": "diario",  # diario | semanal | nao: procurar na web o que está acontecendo
+}
+FRESCO = timedelta(days=10)  # ideia do radar mais velha do que isso não é mais notícia
+# visuais que têm a cara do tema: ganham uma ajuda no rodízio
+COMBINA = {
+    "polemica": ("jornal", "cartaz", "gibi"),
+    "atual": ("jornal", "hacker", "cartaz"),
+    "perguntas": ("gibi", "cartaz", "papel"),
+    "ia_fe": ("neon", "hacker", "planta"),
+    "seguranca": ("hacker", "planta", "neon"),
+    "vida_digital": ("game", "neon", "papel"),
+    "biblia_dev": ("giz", "hacker", "planta"),
+    "parabolas": ("cordel", "vitral", "feltro"),
+    "herois": ("gibi", "game", "mosaico"),
+    "historia": ("cordel", "planta", "jornal"),
+    "devocional": ("aquarela", "vitral", "feltro"),
+    "familia": ("feltro", "aquarela", "giz"),
+    "carreira": ("planta", "giz", "cartaz"),
+    "ferramentas": ("giz", "planta", "papel"),
 }
 ESPERANDO = ("aprovar_roteiro", "aprovar_video")
 ATRASO_MAX = timedelta(hours=12)  # depois disso o piloto não posta mais sozinho o que ficou para trás
@@ -49,7 +73,9 @@ def opcoes() -> dict:
         salvo = json.loads(st.get("piloto") or "{}")
     except ValueError:
         salvo = {}
-    return {**PADRAO, **{k: v for k, v in salvo.items() if k in PADRAO}}
+    o = {**PADRAO, **{k: v for k, v in salvo.items() if k in PADRAO}}
+    o["visuais"] = {k: int(o["visuais"].get(k, PADRAO["visuais"][k])) for k in VISUAIS}
+    return o
 
 
 def salva(dados: dict) -> dict:
@@ -71,8 +97,11 @@ def salva(dados: dict) -> dict:
     o["formatos"] = [k for k in FORMATOS if k in o["formatos"]] or ["variado"]
     if o["roteiro"] not in ("prontos_ia", "prontos", "ia"):
         o["roteiro"] = PADRAO["roteiro"]
-    if o["aprovar"] not in ("nenhuma", "roteiro", "video"):
+    if o["aprovar"] not in ("nenhuma", "radar", "roteiro", "video"):
         o["aprovar"] = PADRAO["aprovar"]
+    if o["radar"] not in ("diario", "semanal", "nao"):
+        o["radar"] = PADRAO["radar"]
+    o["quentes"] = max(0, min(100, int(o["quentes"])))
     if o["tamanho_roteiro"] not in ("curto", "medio"):
         o["tamanho_roteiro"] = "curto"
     if o["ia_modo"] not in custos.MODOS_IA:
@@ -146,16 +175,32 @@ def hora_de_gravar(slot: datetime, antecedencia_h: int) -> datetime:
 
 
 # ------------------------------------------------------------------ escolhas
-def escolhe_visual(o: dict, usados: list[str]) -> str:
-    """Rodízio por peso: entra quem está mais atrasado em relação à parte que lhe cabe."""
+def escolhe_visual(o: dict, usados: list[str], tema: str = "") -> str:
+    """Rodízio por peso: entra quem está mais atrasado, com preferência para os que têm a cara do tema.
+
+    `usados`: do mais novo para o mais antigo. O visual do último vídeo só se repete se for o único.
+    """
     pesos = {k: v for k, v in o["visuais"].items() if v > 0} or {"papel": 1}
+    if len(pesos) > 1 and usados:
+        pesos.pop(usados[0], None)
     total, n = sum(pesos.values()), len(usados) + 1
-    return max(pesos, key=lambda k: (pesos[k] / total * n - usados.count(k), pesos[k]))
+    cara = COMBINA.get(tema, ())
+    return max(
+        pesos, key=lambda k: (pesos[k] / total * n - usados.count(k) + (0.75 if k in cara else 0), pesos[k])
+    )
 
 
-def escolhe_formato(o: dict, usados: list[str]) -> str:
-    """O formato ligado que não aparece há mais tempo. `usados`: do mais novo para o mais antigo."""
-    return max(o["formatos"], key=lambda f: usados.index(f) if f in usados else len(usados))
+def escolhe_formato(o: dict, usados: list[str], visual: str = "papel") -> str:
+    """O formato ligado que não aparece há mais tempo e que existe neste visual. `usados`: do mais novo para o mais antigo."""
+    servem = [f for f in o["formatos"] if f in formatos_do(visual)] or ["variado"]
+    return max(servem, key=lambda f: usados.index(f) if f in usados else len(usados))
+
+
+def vez_de_quente(o: dict, usados: list[str]) -> bool:
+    """O próximo vídeo é de assunto quente? Segue a parte pedida, olhando os últimos vinte."""
+    parte, ultimos = o["quentes"] / 100, usados[:19]
+    quentes, n = sum(t in QUENTES for t in ultimos), len(ultimos) + 1
+    return parte > 0 and parte * n - quentes >= (1 - parte) * n - (len(ultimos) - quentes)
 
 
 def escolhe_tema(ligados: list[str], usados: list[str]) -> list[str]:
@@ -185,66 +230,85 @@ def _proximo_produto(s: Session, o: dict) -> Product | None:
     return max(ativos, key=lambda p: vistos.get(p.id, 10_000))
 
 
+def achados(s: Session, quantos: int, temas: list[str] | None = None) -> list[Idea]:
+    """Os assuntos que o radar achou nos últimos dias e ainda não viraram vídeo, do mais quente para o mais frio."""
+    q = select(Idea).where(
+        Idea.source == "radar", Idea.status == "nova", Idea.created_at >= datetime.now(timezone.utc) - FRESCO
+    )
+    if temas is not None:
+        q = q.where(Idea.theme.in_(temas))
+    return sorted(s.execute(q).scalars(), key=lambda i: (-int((i.extra or {}).get("calor") or 3), -i.id))[
+        :quantos
+    ]
+
+
 def _pauta(s: Session, o: dict) -> dict | None:
     """Tema + de onde vem o roteiro. None quando acabou tudo o que dá para usar."""
     eps = s.execute(select(Episode.theme, Episode.slug).order_by(Episode.id.desc()).limit(400)).all()
-    temas = escolhe_tema(temas_ligados(), [t for t, _ in eps if t])
-    gastos = {x for _, x in eps if x}
-    livres = {t: [r["slug"] for r in prontos() if r["tema"] == t and r["slug"] not in gastos] for t in temas}
-    tem_ia = bool(st.get("openrouter_api_key", s))
-    if o["roteiro"] != "ia" or not tem_ia:
-        for t in temas:
-            if livres[t]:
-                return {"tema": t, "slug": livres[t][0]}
-    if o["roteiro"] == "prontos" or not tem_ia or not temas:
-        return None
-    ideia = (
-        s.execute(select(Idea).where(Idea.status == "nova", Idea.theme.in_(temas)).order_by(Idea.id))
-        .scalars()
-        .all()
-    )
-    por_tema = {i.theme: i for i in reversed(ideia)}
-    for t in temas:
-        if t in por_tema:
-            i = por_tema[t]
-            return {"tema": t, "ideia": i}
-    return {"tema": temas[0]}
+    usados, gastos = [t for t, _ in eps if t], {x for _, x in eps if x}
+    temas = escolhe_tema(temas_ligados(), usados)
+    pode_escrever = o["roteiro"] != "prontos" and bool(st.get("openrouter_api_key", s))
+    usa_prontos = o["roteiro"] != "ia" or not pode_escrever
+    quente = vez_de_quente(o, usados)
+    if quente and pode_escrever and (noticia := achados(s, 1, temas)):
+        return {"tema": noticia[0].theme, "ideia": noticia[0]}
+    grupos = [[t for t in temas if (t in QUENTES) == q] for q in (quente, not quente)]
+    for grupo in grupos:
+        for t in grupo if usa_prontos else []:
+            livre = next((r["slug"] for r in prontos() if r["tema"] == t and r["slug"] not in gastos), "")
+            if livre:
+                return {"tema": t, "slug": livre}
+        if pode_escrever and grupo:
+            novas = s.execute(
+                select(Idea)
+                .where(Idea.status == "nova", Idea.source != "radar", Idea.theme.in_(grupo))
+                .order_by(Idea.id)
+            ).scalars()
+            por_tema = {i.theme: i for i in reversed(novas.all())}
+            t = next((t for t in grupo if t in por_tema), None)
+            return {"tema": t, "ideia": por_tema[t]} if t else {"tema": grupo[0]}
+    return None
 
 
-def cria(s: Session, o: dict, quando: datetime | None, aprovar: str | None = None) -> Episode:
-    """Monta um episódio e coloca na fila de gravação."""
-    pauta = _pauta(s, o)
+def cria(
+    s: Session, o: dict, quando: datetime | None, aprovar: str | None = None, ideia: Idea | None = None
+) -> Episode:
+    """Monta um episódio e coloca na fila de gravação. Com `ideia`, o vídeo é sobre ela."""
+    if ideia and not st.get("openrouter_api_key", s):
+        raise RuntimeError(
+            "Para escrever sobre este assunto, coloque a chave do OpenRouter em Configurações."
+        )
+    pauta = {"tema": ideia.theme, "ideia": ideia} if ideia else _pauta(s, o)
     if pauta is None:
         raise RuntimeError(
             "Acabaram os roteiros prontos. Coloque a chave do OpenRouter em Configurações para a IA escrever novos."
             if not st.get("openrouter_api_key", s)
             else "Acabaram os roteiros prontos dos temas ligados. Mude o piloto para também escrever com IA."
         )
-    visuais = (
-        s.execute(
-            select(Episode.look)
-            .where(Episode.origin == "piloto")
-            .order_by(Episode.id.desc())
-            .limit(sum(o["visuais"].values()) or 1)
-        )
-        .scalars()
-        .all()
-    )
-    visual, produto, ideia = escolhe_visual(o, list(visuais)), _proximo_produto(s, o), pauta.get("ideia")
-    if visual == "ia" and not st.get("openrouter_api_key", s):
-        visual = "3d"
-    jeito = {}
-    if visual == "papel":
-        antes = s.execute(
-            select(Episode.options)
-            .where(Episode.origin == "piloto", Episode.look == "papel")
-            .order_by(Episode.id.desc())
-            .limit(len(FORMATOS) * 3)
-        ).scalars()
-        jeito = {"formato": escolhe_formato(o, [(x or {}).get("formato", "") for x in antes])}
+    antes = s.execute(
+        select(Episode.look, Episode.options)
+        .where(Episode.origin == "piloto")
+        .order_by(Episode.id.desc())
+        .limit(40)
+    ).all()
+    visuais = [v for v, _ in antes][: sum(o["visuais"].values()) or 1]  # uma volta inteira do rodízio
+    produto, ideia = _proximo_produto(s, o), pauta.get("ideia")
+    visual = escolhe_visual(o, visuais, pauta["tema"])
+    if visual == "ia" and (
+        not st.get("openrouter_api_key", s)
+        or saldo.acabou(s, custos.estimativa(s, "ia", 7, 40, ia_modo=o["ia_modo"])["usd"])
+    ):  # sem chave ou sem saldo, o dia não fica sem vídeo: entra um visual que não custa nada
+        visual = escolhe_visual({"visuais": {**o["visuais"], "ia": 0}}, visuais, pauta["tema"])
+    jeito = {"formato": escolhe_formato(o, [(x or {}).get("formato", "") for _, x in antes], visual)}
     escrever = {"tamanho": o["tamanho_roteiro"]}
+    noticia = o["aprovar"] == "radar" and not aprovar  # "só os de notícia esperam o meu ok"
+    aprovar = aprovar or ("nenhuma" if o["aprovar"] == "radar" else o["aprovar"])
     if ideia:
         escrever |= {"assunto": ideia.title, "angulo": ideia.angle, "referencia": ideia.reference}
+        if ideia.source == "radar":
+            escrever["fato"] = ideia.extra or {}
+            if noticia:
+                aprovar = "video"
         ideia.status = "usada"
     ep = Episode(
         title=ideia.title
@@ -258,7 +322,7 @@ def cria(s: Session, o: dict, quando: datetime | None, aprovar: str | None = Non
         product_id=produto.id if produto else None,
         idea_id=ideia.id if ideia else None,
         scheduled_for=quando,
-        options={"aprovar": aprovar or o["aprovar"], "ia_modo": o["ia_modo"], "escrever": escrever, **jeito},
+        options={"aprovar": aprovar, "ia_modo": o["ia_modo"], "escrever": escrever, **jeito},
     )
     s.add(ep)
     s.flush()
@@ -284,6 +348,7 @@ def passo(agora: datetime | None = None) -> None:
     o = opcoes()
     if o["ligado"]:
         _tenta_de_novo(agora)
+        _radar(o, agora)
         _agenda(o, agora)
 
 
@@ -351,6 +416,113 @@ def _agenda(o: dict, agora: datetime) -> None:
                     )
                 )
                 log.warning("piloto: %s", exc)
+
+
+# ------------------------------------------------------------------ radar: o que está acontecendo agora
+def estado_radar() -> dict:
+    try:
+        return json.loads(st.get("radar") or "{}")
+    except ValueError:
+        return {}
+
+
+def pede_radar(s: Session) -> Job | None:
+    """Põe a busca na fila. None quando já há uma a caminho."""
+    if s.execute(select(Job.id).where(Job.kind == "radar", Job.status.in_(["queued", "running"]))).first():
+        return None
+    job = Job(kind="radar", title="Radar: o que está acontecendo agora", params={})
+    s.add(job)
+    s.flush()
+    return job
+
+
+def _radar(o: dict, agora: datetime) -> None:
+    """Uma busca por dia (ou por semana) basta: a notícia do dia entra na agenda de amanhã."""
+    if o["radar"] == "nao" or o["roteiro"] == "prontos" or not st.get("openrouter_api_key"):
+        return
+    e = estado_radar()
+    try:
+        ultima = datetime.fromisoformat(e.get("quando", ""))
+    except ValueError:
+        ultima = None
+    folga = timedelta(hours=4) if e.get("erro") else timedelta(days=6.5 if o["radar"] == "semanal" else 0.9)
+    if ultima and agora - ultima < folga:
+        return
+    with session_scope() as s:
+        if pede_radar(s):
+            log.info("radar: busca na fila")
+
+
+def procura(ctx, work, out_dir) -> list[dict]:
+    """O trabalho do radar: pesquisa na web, confere as fontes e guarda como ideias."""
+    agora = datetime.now(timezone.utc)
+    try:
+        with session_scope() as s:
+            custos.confere_orcamento(s, custos.RADAR_USD)
+            evitar = canal.titulos_feitos(s) + [
+                t for (t,) in s.execute(select(Idea.title).order_by(Idea.id.desc()).limit(40))
+            ]
+            antes = custos.gasto_mes(s)
+        ctx.report(15, "Procurando na web o que está acontecendo")
+        hoje = agora.astimezone(custos.fuso()).date().isoformat()
+        novas, _usd, modelo = roteirista.radar(canal.pesquisa(), hoje, evitar=evitar)
+    except Exception as exc:
+        guarda = {**estado_radar(), "quando": agora.isoformat(), "erro": rede.explica(exc)[:400]}
+        st.set_many({"radar": json.dumps(guarda, ensure_ascii=False)})
+        raise
+    with session_scope() as s:
+        for velha in s.execute(
+            select(Idea).where(
+                Idea.source == "radar", Idea.status == "nova", Idea.created_at < agora - FRESCO
+            )
+        ).scalars():
+            velha.status = "vencida"
+        for a in novas:
+            s.add(
+                Idea(
+                    theme=a["tema"],
+                    title=a["titulo"],
+                    angle=a["angulo"],
+                    reference=a["referencia"],
+                    source="radar",
+                    extra=a["extra"],
+                )
+            )
+        gasto = custos.reais(custos.gasto_mes(s) - antes)
+    st.set_many(
+        {"radar": json.dumps({"quando": agora.isoformat(), "erro": "", "achados": len(novas), "brl": gasto})}
+    )
+    ctx.log(f"Radar: {len(novas)} assuntos com fonte conferida ({modelo}, R$ {gasto:.2f})")
+    for a in novas:
+        ctx.log(f"- {a['titulo']} ({a['extra']['fonte']})")
+    return []
+
+
+# ------------------------------------------------------------------ vídeos prontos que estão parados
+def parados(s: Session) -> list[Episode]:
+    """Prontos, sem horário e ainda não postados, menos os que você escolheu não postar."""
+    prontos_ = s.execute(
+        select(Episode)
+        .where(Episode.status == "pronto", Episode.scheduled_for.is_(None), Episode.video_id.is_not(None))
+        .order_by(Episode.id)
+    ).scalars()
+    return [e for e in prontos_ if (e.options or {}).get("publicar") != "nao"]
+
+
+def espalha(s: Session, agora: datetime | None = None) -> int:
+    """Marca um horário livre da agenda para cada vídeo pronto, um por horário. Devolve quantos marcou."""
+    agora = agora or datetime.now(timezone.utc)
+    o = opcoes()
+    o = {**o, "dias": o["dias"] or list(range(7)), "horarios": o["horarios"] or PADRAO["horarios"]}
+    fila = [e for e in parados(s) if publicador.caminho((e.options or {}).get("publicar", "")) != "nao"]
+    ocupados = {
+        canal._utc(q)
+        for (q,) in s.execute(select(Episode.scheduled_for).where(Episode.scheduled_for > agora))
+    }
+    livres = [h for h in proximos(o, agora, len(fila) + len(ocupados) + 1) if h not in ocupados]
+    for ep, quando in zip(fila, livres, strict=False):
+        ep.scheduled_for, ep.error = quando, ""
+    return min(len(fila), len(livres))
 
 
 # ------------------------------------------------------------------ faxina

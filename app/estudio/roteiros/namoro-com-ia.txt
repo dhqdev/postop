@@ -1,0 +1,20 @@
+titulo: Tem gente namorando uma IA
+tema: atual
+musica: emocao
+gancho: Tem gente *namorando* uma IA
+legenda: Ela responde na hora, concorda com tudo e nunca vai embora. E esse é o problema. 💔🤖
+hashtags: #solidao #relacionamento #inteligenciaartificial #fe #codigodafe
+# quarto_dev
+[=david@19x1.05.susto; =jovem@50x1.2.celular+amor; =robo@82x1.05.coracao; titulo:TEM GENTE *NAMORANDO* UMA IA] Bom dia, meu amor! Quem mandou isso não foi uma pessoa. Foi um *programa*. E tem gente apaixonada por ele.
+# rede
+[=mascote_robo@50x1.2.coracao; chat:Você: será que eu errei? / IA: Nunca! Você é perfeito] Ele responde na hora. Nunca está cansado. E nunca *discorda* de você.
+# jardim | Gênesis 2:18
+[=adao@27x1.15.triste; =leao@60x1.1; =girafa@84x1.2; verso:@Gn 2:18|Não é bom] Num jardim *perfeito*, cheio de bicho, Deus olhou para Adão e disse: não é bom que o homem esteja só.
+# jardim
+[=adao@32x1.15.segura; =eva@68x1.15.segura; fx petalas; b:DEUS NÃO FEZ UM ESPELHO] E Deus não deu para ele um *espelho*, que concorda com tudo. Deu alguém diferente, que também sente.
+# celula | Eclesiastes 4:10
+[=david@28x1.2.abraca; =triste_hoje@71x1.15; verso:@Ec 4:10|um levantará o seu companheiro] Quem te levanta quando você *cai*? Tela não tem braço.
+# cafeteria
+[=celula@50x1.05; lista:CHAME ALGUÉM PARA UM CAFÉ/ENTRE NUM GRUPO DA IGREJA/CONTE QUE ESTÁ SOZINHO] Se a solidão bateu, começa *pequeno*. Chama alguém para um café. [item+] Entra num grupo da igreja. [item+] E conta que está sozinho. Isso é coragem. [item+]
+# estudio
+[=david@50x1.5.coracao; siga:@] Você não precisa de alguém perfeito. Precisa de alguém de *verdade*. Segue o Código da Fé.

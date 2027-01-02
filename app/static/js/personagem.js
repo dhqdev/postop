@@ -22,22 +22,22 @@ const pastilhas = (name, cores, atual, rotulo) => `<div class="cores" role="radi
 
 routes["/personagem"] = async (_, vale) => {
   const c = await dadosCanal(); await Motor.abre(); if (!vale()) return;
-  const salvo = c.personagem || {}; let p = leReceita(salvo.receita || RECEITA_PADRAO), roupa = salvo.roupa3d || "terno", look = pref("pgLook", "papel"), pose = "acena", mexeu = false;
+  const salvo = c.personagem || {}; let p = leReceita(salvo.receita || RECEITA_PADRAO), roupa = salvo.roupa || "terno", look = lookPref("pgLook"), pose = "acena", mexeu = false;
   $("#view").innerHTML = pageHead("user", "Seu personagem", "É você quem apresenta todos os vídeos, em qualquer visual.") +
-    `<div class="editor pg"><section class="ed-previa"><div class="chips centro">${radioChips("pglook", [["papel", "Papel"], ["cinema", "Cinema"], ["3d", "3D"]], look, "Visual")}</div><div id="pg-palco"></div><div class="chips centro">${radioChips("pgpose", POSES_VE, pose, "Pose")}</div></section>
+    `<div class="editor pg"><section class="ed-previa"><div id="pg-palco"></div><div class="chips centro">${radioChips("pgpose", POSES_VE, pose, "Pose")}</div>${fitaLooks("pglook", look)}</section>
       <section class="ed-corpo" id="pg-op"></section></div><div class="actionbar pg-barra"><div class="sum" id="pg-aviso"></div><button type="button" class="btn ghost" id="pg-volta">Voltar ao original</button><button type="button" class="btn primary lg" id="pg-salva">${ic("check", "sm")} Salvar</button></div>`;
   const palco = caixaPalco($("#pg-palco"));
-  const ve = () => { const r = { receita: fazReceita(p), roupa3d: roupa }; Motor.veste(r); return palco.poe([{ fundo: "estudio", etiqueta: "", roteiro: `[=david@50x1.75.${pose}] Um dois três quatro cinco seis sete oito nove dez.` }], { look, legendas: false, quieto: true, repete: true, volSons: 0, traje: r.receita + roupa }).then(() => { if (!palco.on) return palco.toca(); }).catch((e) => toast(e.message, true)); };
+  const ve = () => { const r = { receita: fazReceita(p) }; Motor.veste(r); return palco.poe([{ fundo: "estudio", etiqueta: "", roteiro: `[=david@50x1.75.${pose}] Um dois três quatro cinco seis sete oito nove dez.` }], { look, legendas: false, abertura: "nenhuma", aderecos: "nenhum", quieto: true, repete: true, volSons: 0, traje: r.receita }).then(() => { if (!palco.on) return palco.toca(); }).catch((e) => toast(e.message, true)); };
   const pinta = () => {
-    $("#pg-op").innerHTML = `<div class="card"><h2>Roupa</h2>${optionCards("roupa", [["terno", "user", "Terno", "O da sua foto"], ["moletom", "user", "Moletom", "Dev em casa"], ["camiseta", "user", "Camiseta", "Bem casual"]], roupa, "Roupa", "tres")}<p class="help">Vale para os três visuais. Dá para trocar em cada vídeo também.</p></div>
-      <div class="card"><h2>Forma <span class="tag">só no Papel</span></h2><div class="field-label">Corpo</div>${radioChips("corpo", CORPOS, p.corpo, "Corpo")}<div class="field-label">Rosto</div>${radioChips("rosto", ROSTOS, p.rosto, "Formato do rosto")}<div class="field-label">Nariz</div>${radioChips("nariz", NARIZES, p.nariz, "Nariz")}</div>
-      <div class="card"><h2>Cabelo e cores <span class="tag">só no Papel</span></h2><div class="field-label">Cabelo</div>${radioChips("corte", CABELOS, p.corte, "Corte")}<div class="field-label">Cor do cabelo e da barba</div>${pastilhas("corcab", COR_CABELO, p.cor, "Cor do cabelo")}
+    $("#pg-op").innerHTML = `<div class="card"><h2>Roupa</h2>${optionCards("roupa", [["terno", "user", "Terno", "O da sua foto"], ["moletom", "user", "Moletom", "Dev em casa"], ["camiseta", "user", "Camiseta", "Bem casual"]], roupa, "Roupa", "tres")}<p class="help">Dá para trocar em cada vídeo também.</p></div>
+      <div class="card"><h2>Forma</h2><div class="field-label">Corpo</div>${radioChips("corpo", CORPOS, p.corpo, "Corpo")}<div class="field-label">Rosto</div>${radioChips("rosto", ROSTOS, p.rosto, "Formato do rosto")}<div class="field-label">Nariz</div>${radioChips("nariz", NARIZES, p.nariz, "Nariz")}</div>
+      <div class="card"><h2>Cabelo e cores</h2><div class="field-label">Cabelo</div>${radioChips("corte", CABELOS, p.corte, "Corte")}<div class="field-label">Cor do cabelo e da barba</div>${pastilhas("corcab", COR_CABELO, p.cor, "Cor do cabelo")}
         <div class="field-label">Barba</div>${radioChips("barba", BARBAS, p.barba, "Barba")}<div class="field-label">Óculos</div>${radioChips("oculos", [["", "Sem"], ["oculos", "De grau"], ["escuros", "Escuros"]], p.oculos, "Óculos")}
         <div class="field-label">Pele</div>${pastilhas("pele", PELES, p.pele, "Tom de pele")}<div class="field-label">Cor da roupa</div>${pastilhas("corroupa", COR_ROUPA, corDaRoupa(p), "Cor da roupa")}${toggle("grossa", "Sobrancelha marcada", "", p.grossa)}</div>
-      <div class="card"><h2>${ic("info", "sm")} De onde ele veio</h2><p class="small muted">O desenho usa a foto e o boneco 3D que já estavam no seu site pessoal. É uma versão em desenho animado, não uma cópia realista. No Cinema e no 3D o corpo e o rosto são fixos: mudar pede modelar o boneco de novo, com fotos de frente e de lado.</p></div>`;
+      <div class="card"><h2>${ic("info", "sm")} De onde ele veio</h2><p class="small muted">O desenho nasceu da foto que você mandou. É uma versão em desenho animado, não uma cópia realista, e cada visual dá o acabamento dele: papel, gibi, vitral, pixel e assim por diante.</p></div>`;
   };
-  const avisa = () => { $("#pg-aviso").innerHTML = mexeu ? "Mudanças ainda não salvas" : look !== "papel" ? "No Cinema e no 3D mudam só a roupa e a pose" : "Aparece assim nos próximos vídeos"; };
-  pinta(); avisa(); ve(); state.sai = () => { palco.acabaTudo(); Motor.veste(state.canal?.personagem); };
+  const avisa = () => { $("#pg-aviso").innerHTML = mexeu ? "Mudanças ainda não salvas" : "Aparece assim nos próximos vídeos"; };
+  pinta(); avisa(); ve(); mostraFita($(".ed-previa")); state.sai = () => { palco.acabaTudo(); Motor.veste(state.canal?.personagem); };
   $(".editor.pg").onchange = (e) => {
     const n = e.target.name, v = e.target.type === "checkbox" ? e.target.checked : e.target.value; if (!n) return;
     if (n === "pglook") { look = v; savePref("pgLook", v); } else if (n === "pgpose") pose = v; else {
@@ -45,5 +45,5 @@ routes["/personagem"] = async (_, vale) => {
     } avisa(); ve();
   };
   $("#pg-volta").onclick = () => { p = leReceita(RECEITA_PADRAO); roupa = "terno"; mexeu = true; pinta(); avisa(); ve(); };
-  $("#pg-salva").onclick = (e) => ocupa(e.currentTarget, "Salvando…", async () => { state.canal.personagem = await api("/api/personagem", { method: "PUT", body: { receita: fazReceita(p), roupa3d: roupa } }); mexeu = false; avisa(); toast("Personagem salvo"); }).catch((x) => toast(x.message, true));
+  $("#pg-salva").onclick = (e) => ocupa(e.currentTarget, "Salvando…", async () => { state.canal.personagem = await api("/api/personagem", { method: "PUT", body: { receita: fazReceita(p), roupa } }); mexeu = false; avisa(); toast("Personagem salvo"); }).catch((x) => toast(x.message, true));
 };

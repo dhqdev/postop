@@ -1,4 +1,4 @@
-"""Rotas do canal: temas, ideias, roteiros, episódios, produtos, custos, piloto, personagem e página de links."""
+"""Rotas do canal: temas, ideias, radar, roteiros, episódios, produtos, custos, saldo, piloto, personagem e links."""
 
 from __future__ import annotations
 
@@ -13,18 +13,18 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import auth, custos, piloto, publicador, tiktok
+from . import auth, custos, piloto, publicador, saldo, tiktok
 from . import settings_store as st
 from .config import config
 from .db import Episode, Idea, Job, Product, Video, get_db, iso
 from .estudio import roteirista, som, voz
-from .estudio.filme import ANIMACAO, VISUAIS
-from .estudio.roteiro import TEMA, TEMAS, RoteiroErro, conserta, expande, pronto, prontos, so_fala
+from .estudio.filme import ANIMACAO, GRATIS, LOOKS, VISUAIS, formatos_do
+from .estudio.roteiro import QUENTES, TEMA, TEMAS, RoteiroErro, conserta, expande, pronto, prontos, so_fala
 from .openrouter import OpenRouterError
 from .pipelines import canal
 from .tts import public_voices
@@ -33,13 +33,6 @@ router = APIRouter()
 User = Depends(auth.require_user)
 IMAGENS = {".jpg", ".jpeg", ".png", ".webp"}
 AUDIOS = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".webm", ".mp4", ".opus"}
-
-DESCRICAO = {
-    "papel": "Recorte de papel animado, como nos vídeos que você mandou. Feito por código.",
-    "cinema": "Clima de pintura em movimento, com luz quente e fria e letras de filme. Sem IA de imagem.",
-    "3d": "Seu personagem em 3D no estúdio e em 23 cenários. Tudo já fotografado, sem IA.",
-    "ia": "Cenas em 3D criadas por IA no OpenRouter, com você apresentando. Tem custo por vídeo.",
-}
 
 
 def _erro(exc: Exception) -> HTTPException:
@@ -66,6 +59,7 @@ def dados_do_canal(db: Session = Depends(get_db), _: str = User) -> dict:
                 "descricao": t.descricao,
                 "exemplos": list(t.exemplos),
                 "ligado": t.key in ligados,
+                "quente": t.key in QUENTES,
                 "prontos": sum(r["tema"] == t.key for r in prontos()),
                 "livres": sum(r["tema"] == t.key and r["slug"] not in usados for r in prontos()),
                 "ideias": ideias.get(t.key, 0),
@@ -75,11 +69,17 @@ def dados_do_canal(db: Session = Depends(get_db), _: str = User) -> dict:
         "visuais": [
             {
                 "key": k,
-                "nome": n,
-                "descricao": DESCRICAO[k],
+                "nome": nome,
+                "descricao": descricao,
+                "gratis": k in GRATIS,
+                "formatos": formatos_do(k),
                 "estimativa": custos.estimativa(db, k, 7, 40, tamanho),
             }
-            for k, n in VISUAIS.items()
+            for k, (nome, descricao) in LOOKS.items()
+        ],
+        "artes": [
+            {"key": k, "nome": nome, "descricao": descricao}
+            for k, (nome, descricao, _prompt) in roteirista.ARTES.items()
         ],
         "animacao": {
             k: [{"key": q, "nome": n, "descricao": d} for q, (n, d) in v.items()] for k, v in ANIMACAO.items()
@@ -90,10 +90,21 @@ def dados_do_canal(db: Session = Depends(get_db), _: str = User) -> dict:
         "tamanho": tamanho,
         "voz": st.get("voice", db),
         "openrouter": bool(st.get("openrouter_api_key", db)),
-        "publisher": publicador.caminho(st.get("publisher", db)),
-        "falta_para_postar": publicador.pronto_para(publicador.caminho(st.get("publisher", db))),
+        **_postagem(),
+        "parados": len(piloto.parados(db)),
         "personagem": _personagem(),
         "links": f"{config.public_url}/links" if st.get("links_on", db) == "sim" else "",
+    }
+
+
+def _postagem() -> dict:
+    """Por onde os vídeos saem, se saem sozinhos e o que ainda falta ligar."""
+    agora = publicador.caminho()
+    return {
+        "publisher": agora,
+        "publisher_escolha": st.get("publisher"),
+        "auto_post": publicador.todo_video(),
+        "falta_para_postar": publicador.pronto_para(agora),
     }
 
 
@@ -111,31 +122,36 @@ def inicio(db: Session = Depends(get_db), _: str = User) -> dict:
         .scalars()
         .all()
     )
-    ultimos = db.execute(select(Video).order_by(Video.id.desc()).limit(6)).scalars().all()
+    ultimos = list(db.execute(select(Video).order_by(Video.id.desc()).limit(6)).scalars())
     fila = (
         db.execute(select(Job).where(Job.status.in_(["queued", "running"])).order_by(Job.id).limit(6))
         .scalars()
         .all()
     )
-    from .main import job_dict, video_dict
+    from .main import job_dict, videos_com_custo
 
+    desde = datetime.now(custos.fuso()).replace(hour=0, minute=0, second=0, microsecond=0)
     return {
         "piloto": o["ligado"],
         "proximos": _agenda(db, o, agora, 4),
         "esperando": [episodio_dict(e) for e in esperando],
         "erros": [episodio_dict(e) for e in com_erro],
-        "videos": [video_dict(v) for v in ultimos],
+        "videos": videos_com_custo(db, ultimos),
         "fila": [job_dict(j) for j in fila],
         "total_videos": db.execute(select(func.count()).select_from(Video)).scalar() or 0,
         "postados": db.execute(
             select(func.count()).select_from(Video).where(Video.tiktok_status.in_(["published", "inbox"]))
         ).scalar()
         or 0,
+        "parados": len(piloto.parados(db)),
+        "hoje_brl": round(custos.reais(custos.gasto_desde(db, desde)), 2),
         "mes_brl": round(custos.reais(custos.gasto_mes(db)), 2),
         "teto_brl": custos.teto_brl(),
+        "saldo": saldo.mostra(db),
+        "quentes": [ideia_dict(i) for i in piloto.achados(db, 4)],
         "maquina": maquina(),
         "tiktok": tiktok.status(),
-        "publisher": publicador.caminho(),
+        **_postagem(),
         "openrouter": bool(st.get("openrouter_api_key", db)),
     }
 
@@ -186,6 +202,8 @@ def ideia_dict(i: Idea) -> dict:
         "referencia": i.reference,
         "status": i.status,
         "origem": i.source,
+        "criada": iso(i.created_at),
+        "extra": i.extra or {},  # do radar: fato, gancho, fonte, url, data e calor
     }
 
 
@@ -255,6 +273,42 @@ def apaga_ideia(ideia_id: int, db: Session = Depends(get_db), _: str = User) -> 
     return {"ok": True}
 
 
+# ------------------------------------------------------------------ radar: o que está acontecendo agora
+@router.get("/api/radar")
+def ve_radar(db: Session = Depends(get_db), _: str = User) -> dict:
+    trabalho = (
+        db.execute(
+            select(Job.id).where(Job.kind == "radar", Job.status.in_(["queued", "running"])).order_by(Job.id)
+        )
+        .scalars()
+        .first()
+    )
+    return {
+        **piloto.estado_radar(),
+        "ideias": [ideia_dict(i) for i in piloto.achados(db, 40)],
+        "job_id": trabalho,
+        "modo": piloto.opcoes()["radar"],
+        "previsto_brl": round(custos.reais(custos.RADAR_USD), 2),
+        "openrouter": bool(st.get("openrouter_api_key", db)),
+    }
+
+
+@router.post("/api/radar")
+def procura_agora(db: Session = Depends(get_db), _: str = User) -> dict:
+    """Procura na web agora mesmo. A busca roda na fila e as ideias aparecem quando termina."""
+    if not st.get("openrouter_api_key", db):
+        raise HTTPException(
+            400, "O radar procura na web pelo OpenRouter: coloque a sua chave em Configurações."
+        )
+    try:
+        custos.confere_orcamento(db, custos.RADAR_USD)
+    except custos.OrcamentoErro as exc:
+        raise _erro(exc) from exc
+    piloto.pede_radar(db)
+    db.commit()
+    return ve_radar(db, _)
+
+
 # ------------------------------------------------------------------ roteiros
 @router.get("/api/roteiros")
 def lista_prontos(db: Session = Depends(get_db), _: str = User) -> list[dict]:
@@ -285,17 +339,19 @@ class EscreverIn(BaseModel):
     angulo: str = Field("", max_length=2000)
     referencia: str = Field("", max_length=80)
     tamanho: str = Field("curto", pattern="^(curto|medio)$")
-    visual: str = Field("papel", max_length=20)
     produto_id: int | None = None
+    ideia_id: int | None = None  # ideia do radar: o roteiro sai em cima do fato e da fonte dela
 
 
 @router.post("/api/roteiros/escrever")
 def escreve(data: EscreverIn, db: Session = Depends(get_db), _: str = User) -> dict:
     prod = db.get(Product, data.produto_id) if data.produto_id else None
+    ideia = db.get(Idea, data.ideia_id) if data.ideia_id else None
     try:
         custos.confere_orcamento(db, custos.ROTEIRO_USD)
+        conversa = canal.conversa(nota="Roteiro")
         r, avisos, usd, modelo = roteirista.escreve(
-            canal.conversa(nota="Roteiro"),
+            conversa,
             data.tema,
             data.assunto,
             data.angulo,
@@ -303,7 +359,7 @@ def escreve(data: EscreverIn, db: Session = Depends(get_db), _: str = User) -> d
             data.tamanho,
             canal.produto_dict(prod),
             canal.titulos_feitos(db),
-            data.visual,
+            (ideia.extra or None) if ideia and ideia.source == "radar" else None,
         )
     except (RoteiroErro, OpenRouterError, canal.CanalErro, custos.OrcamentoErro) as exc:
         raise _erro(exc) from exc
@@ -312,6 +368,9 @@ def escreve(data: EscreverIn, db: Session = Depends(get_db), _: str = User) -> d
         "avisos": avisos,
         "brl": custos.reais(usd),
         "modelo": modelo,
+        "gastos": getattr(
+            conversa, "gastos", []
+        ),  # volta ao criar o vídeo, para este texto entrar na conta dele
         "resumo": roteirista.resumo(r),
     }
 
@@ -363,6 +422,7 @@ def episodio_dict(e: Episode, completo: bool = False) -> dict:
         "quando": iso(e.scheduled_for),
         "criado": iso(e.created_at),
         "cenas": len((e.script or {}).get("cenas") or []),
+        "so_guardar": (e.options or {}).get("publicar") == "nao",
     }
     if completo:
         d["roteiro"] = e.script or {}
@@ -393,7 +453,7 @@ def _pega(db: Session, eid: int) -> Episode:
 
 OPCOES = {
     "voz", "velocidade", "musica", "vol_musica", "vol_sons", "tamanho", "legendas", "roupa", "ia_modo", "modelo_imagem",
-    "modelo_video", "resolucao", "publicar", "aprovar", "escrever", "postar", *ANIMACAO,
+    "modelo_video", "resolucao", "arte", "publicar", "aprovar", "escrever", "postar", *ANIMACAO,
 }  # fmt: skip
 
 
@@ -407,6 +467,7 @@ class EpisodioIn(BaseModel):
     produto_id: int | None = None
     ideia_id: int | None = None
     quando: datetime | None = None
+    gastos: list[int] = Field(default_factory=list, max_length=50)
 
 
 def _aplica(e: Episode, d: EpisodioIn) -> None:
@@ -460,6 +521,8 @@ def cria_episodio(data: EpisodioIn, db: Session = Depends(get_db), _: str = User
     e.title = e.title or "Vídeo sem título"
     db.add(e)
     canal.ideia_usada(db, e.idea_id)
+    db.flush()
+    custos.liga_ao_episodio(db, data.gastos, e.id)
     db.commit()
     return episodio_dict(e, True)
 
@@ -467,7 +530,7 @@ def cria_episodio(data: EpisodioIn, db: Session = Depends(get_db), _: str = User
 @router.get("/api/episodios/{eid}")
 def um_episodio(eid: int, db: Session = Depends(get_db), _: str = User) -> dict:
     e = _pega(db, eid)
-    return {**episodio_dict(e, True), "estimativa": canal.previsto(e, db)}
+    return _inteiro(db, e)
 
 
 @router.patch("/api/episodios/{eid}")
@@ -478,8 +541,19 @@ def muda_episodio(eid: int, data: EpisodioIn, db: Session = Depends(get_db), _: 
             400, "Este vídeo está sendo gravado ou postado agora. Espere terminar para mudar."
         )
     _aplica(e, data)
+    canal.ideia_usada(db, e.idea_id)
+    custos.liga_ao_episodio(db, data.gastos, e.id)
     db.commit()
-    return {**episodio_dict(e, True), "estimativa": canal.previsto(e, db)}
+    return _inteiro(db, e)
+
+
+def _inteiro(db: Session, e: Episode) -> dict:
+    """O vídeo com a estimativa do que falta e o que ele já gastou."""
+    return {
+        **episodio_dict(e, True),
+        "estimativa": canal.previsto(e, db),
+        "gasto": custos.do_episodio(db, e.id),
+    }
 
 
 @router.delete("/api/episodios/{eid}")
@@ -495,7 +569,7 @@ def apaga_episodio(eid: int, db: Session = Depends(get_db), _: str = User) -> di
 
 
 class GravarIn(BaseModel):
-    postar: bool = False
+    postar: bool | None = None  # vazio = o que está em Configurações (postar todo vídeo sozinho)
     quando: datetime | None = None
 
 
@@ -514,12 +588,13 @@ def grava_episodio(eid: int, data: GravarIn, db: Session = Depends(get_db), _: s
     except custos.OrcamentoErro as exc:
         raise _erro(exc) from exc
     if e.look == "ia" and not st.get("openrouter_api_key", db):
-        raise HTTPException(400, "O visual 3D com IA precisa da chave do OpenRouter (Configurações).")
+        raise HTTPException(400, "O visual Arte com IA precisa da chave do OpenRouter (Configurações).")
     if data.quando:
         e.scheduled_for = data.quando.astimezone(timezone.utc)
     elif e.scheduled_for and canal._utc(e.scheduled_for) < datetime.now(timezone.utc):
         e.scheduled_for = None
-    e.options = {**(e.options or {}), "postar": data.postar}
+    postar = publicador.todo_video() if data.postar is None else data.postar
+    e.options = {**(e.options or {}), "postar": postar}
     job = piloto.grava(db, e)
     db.commit()
     return {**episodio_dict(e), "job_id": job.id}
@@ -556,7 +631,8 @@ def copia_episodio(eid: int, db: Session = Depends(get_db), _: str = User) -> di
         options={
             k: v
             for k, v in (e.options or {}).items()
-            if k not in ("escrever", "postar", "aprovar") and v != "minha"
+            if k not in ("escrever", "postar", "aprovar", "tentativas_post", "post_raiz", "segunda_chance")
+            and v != "minha"
         },
         product_id=e.product_id,
     )
@@ -933,7 +1009,29 @@ def ve_custos(db: Session = Depends(get_db), _: str = User) -> dict:
         for modo, rotulo in custos.MODOS_IA.items() if k == "ia" else [("", "")]:
             e = custos.estimativa(db, k, 7, 40, tamanho, modo or "cenario", roteiro_ia=True)
             linhas.append({"visual": k, "nome": f"{nome}: {rotulo}" if rotulo else nome, **e})
-    return {**custos.resumo(db), "por_visual": linhas, "modelos": custos.modelos_para_tela(db)}
+    return {
+        **custos.resumo(db),
+        "saldo": saldo.mostra(db),
+        "previsao": _previsao_mes(db, piloto.opcoes()),
+        "por_visual": linhas,
+        "modelos": custos.modelos_para_tela(db),
+    }
+
+
+@router.get("/api/custos/planilha.csv")
+def baixa_planilha(db: Session = Depends(get_db), _: str = User) -> Response:
+    return Response(
+        "\ufeff" + custos.planilha(db),  # a marca no começo faz o Excel ler os acentos
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="postop-gastos.csv"'},
+    )
+
+
+@router.get("/api/saldo")
+def ve_saldo(agora: bool = False, db: Session = Depends(get_db), _: str = User) -> dict:
+    """O saldo do OpenRouter. Pergunta de novo se a última resposta tem mais de cinco minutos (ou se você pedir)."""
+    saldo.consulta(agora)
+    return saldo.mostra(db)
 
 
 @router.post("/api/custos/precos")
@@ -987,10 +1085,14 @@ def _previsao_mes(db: Session, o: dict) -> dict:
         )["usd"]
         for k, p in pesos.items()
     )
+    buscas = 0.0
+    if o["roteiro"] != "prontos" and st.get("openrouter_api_key", db):
+        buscas = custos.RADAR_USD * {"diario": 30, "semanal": 30 / 7}.get(o["radar"], 0)
     return {
         "videos": round(videos),
-        "brl": round(custos.reais(media * videos), 2),
+        "brl": round(custos.reais(media * videos + buscas), 2),
         "por_video": round(custos.reais(media), 2),
+        "radar_brl": round(custos.reais(buscas), 2),
     }
 
 
@@ -1006,9 +1108,11 @@ def ve_piloto(db: Session = Depends(get_db), _: str = User) -> dict:
         "prontos_livres": sum(r["slug"] not in usados and r["tema"] in ligados for r in prontos()),
         "ideias": db.execute(select(func.count()).select_from(Idea).where(Idea.status == "nova")).scalar()
         or 0,
+        "parados": len(piloto.parados(db)),
+        "radar": piloto.estado_radar(),
+        "quentes": [ideia_dict(i) for i in piloto.achados(db, 6)],
         "openrouter": bool(st.get("openrouter_api_key", db)),
-        "publisher": publicador.caminho(),
-        "falta_para_postar": publicador.pronto_para(publicador.caminho()),
+        **_postagem(),
         "teto_brl": custos.teto_brl(),
         "fuso": str(custos.fuso()),
         "silencio": st.get("quiet_hours", db),
@@ -1024,16 +1128,37 @@ def guarda_piloto(data: dict, db: Session = Depends(get_db), _: str = User) -> d
     return ve_piloto(db, _)
 
 
+class AgoraIn(BaseModel):
+    ver_antes: bool | None = None  # vazio = o que está no piloto
+    ideia_id: int | None = None
+
+
 @router.post("/api/piloto/agora")
-def piloto_agora(db: Session = Depends(get_db), _: str = User) -> dict:
-    """Um vídeo do piloto agora mesmo, sem esperar o horário (sempre pede a sua aprovação antes de postar)."""
+def piloto_agora(data: AgoraIn | None = None, db: Session = Depends(get_db), _: str = User) -> dict:
+    """Um vídeo do piloto agora mesmo, sem esperar o horário. `ver_antes`: só posta depois do seu ok. `ideia_id`: sobre ela."""
+    data = data or AgoraIn()
+    ideia = db.get(Idea, data.ideia_id) if data.ideia_id else None
+    if data.ideia_id and ideia is None:
+        raise HTTPException(404, "Esta ideia não existe mais.")
     try:
-        e = piloto.cria(db, piloto.opcoes(), None, aprovar="video")
+        aprovar = None if data.ver_antes is None else "video" if data.ver_antes else "nenhuma"
+        e = piloto.cria(db, piloto.opcoes(), None, aprovar, ideia)
     except (RuntimeError, custos.OrcamentoErro) as exc:
         db.rollback()
         raise _erro(exc) from exc
     db.commit()
     return episodio_dict(e)
+
+
+@router.post("/api/piloto/espalhar")
+def espalha_parados(db: Session = Depends(get_db), _: str = User) -> dict:
+    """Marca um horário da agenda para cada vídeo pronto que ainda não foi postado."""
+    falta = publicador.pronto_para(publicador.caminho())
+    if falta:
+        raise HTTPException(400, falta)
+    quantos = piloto.espalha(db)
+    db.commit()
+    return {"marcados": quantos, **ve_piloto(db, _)}
 
 
 # ------------------------------------------------------------------ personagem
@@ -1045,8 +1170,8 @@ def _personagem() -> dict:
 
 
 class PersonagemIn(BaseModel):
-    receita: str = Field("", max_length=300, pattern=r"^[\w\s:.,#/+-]*$")  # versão de papel
-    roupa3d: str = Field("terno", pattern="^(terno|moletom|camiseta)$")
+    receita: str = Field("", max_length=300, pattern=r"^[\w\s:.,#/+-]*$")
+    roupa: str = Field("terno", pattern="^(terno|moletom|camiseta)$")
 
 
 @router.put("/api/personagem")

@@ -1,0 +1,19 @@
+titulo: Rede social antes dos 16: o que mudou
+tema: atual
+musica: coracao
+gancho: Seu filho *mentiu* a idade?
+legenda: A lei 15.211 (o ECA Digital) pede que a conta de quem tem até 16 anos fique ligada à de um responsável. Mas nenhuma lei conversa no seu lugar. 👨‍👩‍👧‍👦📱
+hashtags: #ecadigital #filhos #redessociais #familia #codigodafe
+# quarto_dev
+[=menino_tec@71x1.25.celular+esperto; =david@27x1.25.susto; titulo:SEU FILHO *MENTIU* A IDADE?] Ele tem onze anos. Mas na rede social ele nasceu em mil novecentos e *noventa*. Já viu isso?
+# rede | Lei 15.211
+[=mascote_celular@28x1.1.vergonha; =mascote_cadeado@73x1.15+serio; b:ATÉ OS 16, CONTA LIGADA À DOS PAIS] Agora tem lei no Brasil. Até os dezesseis anos, a conta precisa ficar *ligada* à de um responsável. E só clicar em tenho dezoito não serve mais de prova.
+# sala_aula
+[=professora@27x1.15.explica; =criancas@73x1; versus:QUEM GOSTOU / mais proteção / menos golpe|QUEM DESCONFIA / e a privacidade? / criança dá um jeito] Tem gente comemorando: até que enfim! E tem gente preocupada: vou ter que entregar os meus *dados*?
+# casa | Provérbios 22:6
+[=papai@28x1.15.explica; =menina_tec@72x1.15; verso:@Pv 22:6|Ensine a criança] Só que a Bíblia não deu essa tarefa para o *aplicativo*. Deu para a família.
+# sala
+[=familia_hoje@50x1.1; lista:CRIE A CONTA JUNTO/SAIBA QUEM CONVERSA COM ELE/LARGUE O SEU CELULAR NO JANTAR] Então cria a conta *junto*. [item+] Descobre quem conversa com ele. [item+] E larga o seu celular no jantar também. [item+]
+# estudio
+[=david@50x1.5.coracao; frase:A lei tranca a porta. Quem conversa é você.] A lei até tranca a porta. Mas quem senta do lado e *conversa* é você.
+[david.aponta; siga:@] Com quantos anos você deixaria? Comenta aqui, e segue o Código da Fé.

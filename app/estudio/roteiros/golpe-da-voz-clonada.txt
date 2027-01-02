@@ -1,0 +1,21 @@
+titulo: A voz era da sua mãe. A ligação, não.
+tema: atual
+musica: profundo
+gancho: Clonaram a *voz* da sua mãe
+selo: Alerta
+legenda: Poucos segundos de áudio já bastam para copiar uma voz. Combine hoje uma palavra secreta com a sua família. 🔐📞
+hashtags: #golpe #vozclonada #segurancadigital #familia #codigodafe
+# casa_noite
+[=david@28x1.3.celular+medo; =mascote_celular@74x1.15.susto; titulo:CLONARAM A *VOZ* DA SUA MÃE] O celular toca. É a sua mãe, chorando: filho, faz um *Pix* agora! Só que não é ela.
+# laboratorio
+[=robo_mau@50x1.5; =microfone@20; =fone@82; barra:Copiando a voz da sua mãe|100] Com poucos segundos de áudio, um programa copia a voz de *qualquer* pessoa. Até daquele vídeo que você postou.
+# rede
+[=mascote_celular@28x1.1.susto; =hacker@74x1.05.celular+esperto; chat:Você: oi, pastor! / Pastor: irmão, me ajuda neste Pix?] E já fizeram isso com a voz e o rosto de líderes de *igreja*, para pedir dinheiro.
+# campo | João 10:5
+[=jesus@28x1.15.cajado; =ovelha@62x1.15; =ovelha2@84x1; verso:@Jo 10:5|a voz dos estranhos] Jesus disse que a ovelha conhece a voz do pastor, e *foge* do estranho. Hoje, até a voz a gente precisa conferir.
+# estudio
+[=david@50x1.5.conta3; lista:DESLIGUE E LIGUE DE VOLTA/COMBINE UMA PALAVRA SECRETA/PRESSA É SINAL DE GOLPE] Faz três coisas. Desliga, e liga de *volta* no número que você já tem. [item+] Combina uma palavra secreta com a família. [item+] E se tem pressa, desconfia. [item+]
+# sala
+[=familia_hoje@44x1.05; =mascote_chave@86x.9.joinha; frase:Qual é a palavra secreta da sua família?] Escolhe essa palavra *hoje*, no jantar. Só não escreve ela aqui nos comentários!
+# estudio
+[=david@50x1.5.aponta; siga:@] Manda este vídeo para a sua *mãe* agora. E segue o Código da Fé.

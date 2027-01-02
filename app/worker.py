@@ -10,9 +10,10 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
+import httpx
 from sqlalchemy import func, select, update
 
-from . import piloto, publicador, rede, tiktok
+from . import custos, migra, piloto, publicador, rede, tiktok
 from . import settings_store as st
 from .config import config
 from .db import Episode, Job, Video, init_db, session_scope
@@ -22,7 +23,7 @@ log = logging.getLogger("postop.worker")
 _stop = False
 POLL_ATTEMPTS = 60  # status do post TikTok: 60 x 10s = 10 min
 POLL_INTERVAL = 10.0
-PIPELINES = {"canal": canal.run, "narracao": canal.narra}
+PIPELINES = {"canal": canal.run, "narracao": canal.narra, "radar": piloto.procura}
 
 
 def _now() -> datetime:
@@ -185,25 +186,43 @@ class JobRunner:
         if self.job.kind == "canal" and eid:
             canal.falhou(int(eid), error, cancelled)
 
-    def _episode_posted(self, ok: bool, error: str = "") -> None:
-        """O post de um episódio terminou (ou falhou): reflete isso na agenda."""
-        eid = (self.job.params or {}).get("episode_id")
-        if not eid:
+    def _episode_posted(self, exc: BaseException | None = None) -> None:
+        """O post de um episódio terminou (ou falhou): reflete isso na agenda e marca a próxima tentativa."""
+        p = self.job.params or {}
+        if not p.get("episode_id"):
             return
         with session_scope() as s:
-            ep = s.get(Episode, int(eid))
-            if ep:
-                ep.status, ep.error = ("postado", "") if ok else ("pronto", error[:1500])
-                if not ok:
-                    ep.scheduled_for = None  # não fica tentando sozinho: você decide no painel
+            ep = s.get(Episode, int(p["episode_id"]))
+            if ep is None:
+                return
+            o = {k: v for k, v in (ep.options or {}).items() if k not in ("tentativas_post", "post_raiz")}
+            if exc is None:
+                ep.status, ep.error, ep.options = "postado", "", o
+                return
+            ep.status, ep.scheduled_for = "pronto", None
+            ep.error = "" if isinstance(exc, Cancelled) else rede.explica(exc)[:1500]
+            feitas = int((ep.options or {}).get("tentativas_post") or 0)
+            v = s.get(Video, int(p["video_id"]))
+            # só insiste se o vídeo não chegou a ser entregue: depois disso, tentar de novo postaria duas vezes
+            espera = (
+                None
+                if isinstance(exc, Cancelled) or v is None or v.tiktok_publish_id
+                else publicador.tenta_em(exc, feitas)
+            )
+            if espera:
+                quando = _now() + espera
+                ep.scheduled_for = quando
+                ep.error = f"{ep.error} Tento de novo sozinho às {quando.astimezone(custos.fuso()):%H:%M}."
+                o |= {"tentativas_post": feitas + 1, "post_raiz": p.get("raiz") or self.job.id}
+            ep.options = o
 
     def run_tiktok(self) -> dict:
         try:
             result = self._post()
         except Exception as exc:
-            self._episode_posted(False, "" if isinstance(exc, Cancelled) else rede.explica(exc))
+            self._episode_posted(exc)
             raise
-        self._episode_posted(True)
+        self._episode_posted()
         return result
 
     def _post(self) -> dict:
@@ -215,11 +234,7 @@ class JobRunner:
             path = config.media_dir / v.file_path
             title = p.get("title") or publicador.texto_do_post(v)
             meta = v.meta or {}
-            is_aigc = (
-                bool(p["is_aigc"])
-                if p.get("is_aigc") is not None
-                else bool(meta.get("ia", v.kind in ("prompt3d", "anim2d")))
-            )
+            is_aigc = bool(p["is_aigc"]) if p.get("is_aigc") is not None else bool(meta.get("ia"))
             cover_ms = int(meta.get("capa_ms") or 1000)
             vid = v.id
             # Worker reiniciou depois do envio: só acompanha o status (não posta de novo)
@@ -255,7 +270,10 @@ class JobRunner:
             final: dict = {}
             for _ in range(POLL_ATTEMPTS):
                 time.sleep(POLL_INTERVAL)
-                final = tiktok.publish_status(publish_id)
+                try:
+                    final = tiktok.publish_status(publish_id)
+                except httpx.HTTPError:  # o vídeo já foi entregue: uma queda de rede aqui não é falha do post
+                    continue
                 status = final.get("status", "")
                 if status == "PUBLISH_COMPLETE":
                     self._set_video(vid, tiktok_status="published")
@@ -295,7 +313,7 @@ class JobRunner:
                 pedido = publicador.upload_post(
                     path,
                     title,
-                    chave_unica=f"postop-{vid}-{self.job.id}",
+                    chave_unica=f"postop-{vid}-{p.get('raiz') or self.job.id}",  # a mesma em toda nova tentativa
                     privacidade=p.get("privacy") or "PUBLIC_TO_EVERYONE",
                     capa_ms=cover_ms,
                     ia=is_aigc,
@@ -368,6 +386,7 @@ def main() -> None:
     for d in (config.media_dir, config.work_dir, config.models_dir):
         d.mkdir(parents=True, exist_ok=True)
     init_db()
+    migra.roda()
     recover_stale()
     log.info("Worker PostOp %s pronto", config.version)
     minuto = dia = 0.0

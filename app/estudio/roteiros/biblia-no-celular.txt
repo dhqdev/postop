@@ -1,0 +1,18 @@
+titulo: Ler a Bíblia no celular é falta de respeito?
+tema: polemica
+musica: travessa
+gancho: Bíblia no *celular* dentro da igreja?
+legenda: Pedra, pergaminho, papel, tela. A Palavra já trocou de roupa muitas vezes. E você, lê em qual? 📖📱
+hashtags: #biblia #celular #igreja #fe #codigodafe
+# igreja
+[=david@50x1.25.duvida; =mascote_biblia@19x1.bravo; =mascote_celular@82x1.vergonha; titulo:BÍBLIA NO *CELULAR* PODE?] O pastor diz: abram a Bíblia! Um abre o livro de capa preta. O outro abre o *aplicativo*. E alguém olha feio.
+# sinai
+[=mascote_tabuas@22x.95.acena; =mascote_rolo@50x.95+alegre; =mascote_biblia@78x.95+feliz; fluxo:PEDRA / PERGAMINHO / PAPEL / TELA] Só que a Palavra já trocou de *roupa* muitas vezes. Foi pedra, foi pergaminho, foi papel.
+# quarto_dev
+[=david@50x1.35.celular; versus:AJUDA / letra grande / sempre no bolso|ATRAPALHA / chega mensagem / vira rede social] No celular a letra aumenta, tem busca, e vai no *bolso*. Mas no meio do versículo... [*mascote_sino@84x.85.susto; notif:Promoção|Últimas horas! Corre!] plim! Foi embora a leitura.
+# noite | Josué 1:8
+[=josue@50x1.25.le; verso:@Js 1:8|dia e noite] Deus disse a Josué para meditar na lei de dia e de noite. Ele falou do *hábito*. Da capa, ele não falou nada.
+# estudio
+[=david@50x1.45.conta3; lista:MODO AVIÃO NA HORA DE LER/UMA BÍBLIA DE PAPEL EM CASA/DECORE UM VERSÍCULO POR SEMANA] Então faz assim. Modo avião na hora de ler. [item+] Uma Bíblia de *papel* em casa. [item+] E um versículo decorado por semana, que esse não precisa de bateria. [item+]
+# estudio
+[=david@31x1.35.joinha; =mascote_biblia@74x1.1+alegre; siga:@] Papel ou *tela*? Comenta aqui o seu time. E segue o Código da Fé.

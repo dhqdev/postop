@@ -5,7 +5,8 @@ Um roteiro é uma lista de cenas. Cada cena tem um cenário, uma etiqueta e o te
 
     [=david@50x1.5.explica; titulo:O PRIMEIRO *COMANDO*] O primeiro comando foi *falado*.
 
-O mesmo roteiro serve para todos os estilos (papel, cinema, 3D).
+O mesmo roteiro serve para todos os visuais. No começo do arquivo, `gancho` é a frase de impacto da
+abertura, `selo` é o carimbo dela e `abertura` escolhe o tipo (sem isso, o tema decide).
 """
 
 from __future__ import annotations
@@ -42,6 +43,30 @@ class Tema:
 
 
 TEMAS: tuple[Tema, ...] = (
+    Tema(
+        "polemica",
+        "Polêmicas da fé digital",
+        "flame",
+        "Os assuntos que dividem a igreja e a internet, com os dois lados e a Bíblia aberta.",
+        "Pegue UM assunto que divide opiniões entre cristãos quando fé e tecnologia se encontram. Abra com a pergunta "
+        "que incomoda, mostre com honestidade o que dizem os DOIS lados, leia o que a Bíblia diz e termine com um "
+        "princípio claro e uma pergunta para os comentários. Critique ideias e atitudes, nunca pessoas, igrejas, "
+        "líderes, partidos ou outras religiões.",
+        ("IA pode escrever a pregação?", "Dízimo por Pix vale menos?", "Cristão pode apostar em bet?"),
+        ("estudio", "igreja_hoje", "rede", "celula", "biblioteca"),
+    ),
+    Tema(
+        "atual",
+        "O que está acontecendo agora",
+        "radar",
+        "Notícia e tendência de tecnologia da semana, vistas pela fé.",
+        "Comente UM assunto atual de tecnologia, internet ou comportamento digital. Conte em uma frase o que está "
+        "acontecendo (só o que estiver na fonte; sem fonte, fale da tendência geral, sem data nem número), explique "
+        "por que isso mexe com a vida das pessoas e mostre o que a Bíblia ensina sobre a atitude certa. Nada de "
+        "alarme, de profecia nem de torcida política.",
+        ("Golpe com voz clonada", "Crianças e redes sociais", "Todo mundo conversando com IA"),
+        ("estudio", "rede", "quarto_dev", "cidade", "datacenter"),
+    ),
     Tema(
         "biblia_dev",
         "Bíblia explicada pra dev",
@@ -164,6 +189,10 @@ TEMAS: tuple[Tema, ...] = (
     ),
 )
 TEMA = {t.key: t for t in TEMAS}
+QUENTES = (
+    "polemica",
+    "atual",
+)  # os que puxam o canal: o piloto nunca deixa dois vídeos seguidos sem um deles
 
 
 # ------------------------------------------------------------------ roteiros prontos
@@ -174,6 +203,9 @@ def le_arquivo(texto: str, slug: str = "") -> dict:
         "titulo": "",
         "tema": "",
         "musica": "",
+        "gancho": "",
+        "selo": "",
+        "abertura": "",
         "legenda": "",
         "hashtags": "",
         "cenas": [],
@@ -212,9 +244,9 @@ def catalogo() -> dict:
         return {}
 
 
-def nomes(tipo: str, look: str = "papel") -> list[str]:
-    """Tudo que o visual sabe desenhar. Nos visuais 3D, só os objetos que existem em 3D."""
-    c = catalogo().get(look) or catalogo().get("papel", {})
+def nomes(tipo: str) -> list[str]:
+    """Tudo que o estúdio sabe desenhar: vale para todos os visuais."""
+    c = catalogo()
     if tipo == "coisas":
         return [*c.get("coisas", []), *c.get("ceu", []), *c.get("bichos", [])]
     return list(c.get(tipo, []))
@@ -441,8 +473,9 @@ def conserta(roteiro: dict, seu: bool = False) -> tuple[dict, list[str]]:
         novas[0]["texto"] = com_apresentador(novas[0]["texto"])
         avisos.append("Cena 1: você entra em cena, porque todo vídeo do canal tem o apresentador.")
     limpo = {**roteiro, "cenas": novas}
-    for k, n in (("titulo", 120), ("legenda", 900), ("hashtags", 300)):
-        limpo[k] = re.sub(r"\s+", " ", str(roteiro.get(k) or "")).strip()[:n]
+    for k, n in (("titulo", 120), ("legenda", 900), ("hashtags", 300), ("gancho", 90), ("selo", 18)):
+        limpo[k] = re.sub(r"\s+", " ", str(roteiro.get(k) or "")).strip()[:n].strip()
+    limpo["abertura"] = _perto(str(roteiro.get("abertura") or ""), nomes("aberturas")) or ""
     return limpo, avisos
 
 

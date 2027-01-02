@@ -1,0 +1,20 @@
+titulo: Você se confessaria com um robô?
+tema: polemica
+musica: profundo
+gancho: Confessar os pecados para um *robô*?
+legenda: Uma capela na Suíça colocou uma IA dentro do confessionário. Foi uma experiência de arte, e deu o que falar. 🤖⛪
+hashtags: #inteligenciaartificial #confissao #igreja #fe #codigodafe
+# igreja
+[=robo@70x1.25.acena; =david@27x1.25.susto; titulo:VOCÊ SE CONFESSARIA COM UM *ROBÔ*?] Você entra na igreja, senta, e do outro lado da tela tem uma *inteligência artificial*. Você contaria tudo?
+# aldeia | Suíça, 2024
+[=igreja@26x1.4; =turma@71x.95; conta:900|conversas em dois meses] Aconteceu em Lucerna, na Suíça. Em dois meses, foram umas *novecentas* conversas.
+# igreja
+[=lider@28x1.15.explica; =monitor@74x1.4; b:ERA ARTE, NÃO CONFISSÃO] A própria igreja avisou: era uma experiência de *arte*, não era confissão de verdade. Muita gente saiu tocada. Muita gente ficou brava.
+# servidores
+[=mascote_servidor@50x1.25.pensa; terminal:$ onde ficou o meu segredo? / guardado em: servidor de alguém / quem pode ler: não sei] E tem um detalhe: o que você digita fica *guardado* em algum computador.
+# celula | Tiago 5:16
+[=david@27x1.2.ora; =pastor@73x1.15.ora; verso:@Tg 5:16|uns aos outros] A Bíblia fala em confessar *uns aos outros*. Gente com gente. Alguém que ora por você e lembra do seu nome.
+# manha | Hebreus 4:16
+[=david@50x1.35.louvor; verso:@Hb 4:16|com confiança] E o principal: a porta do trono está *aberta*. Sem senha, sem fila e sem máquina no meio.
+# estudio
+[=david@50x1.5.coracao; siga:@] Tem um amigo de verdade para orar com você hoje? Chama ele. E segue o Código da Fé.

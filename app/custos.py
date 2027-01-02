@@ -1,4 +1,4 @@
-"""Quanto custa cada vídeo: preços, estimativa antes de gravar, gasto do mês e teto mensal.
+"""Quanto custa cada vídeo: estimativa antes de gravar, o que foi cobrado de verdade, saldo e teto do mês.
 
 Os preços abaixo são um retrato do site do OpenRouter (dez/2026) e servem de ponto de partida. O botão
 "Atualizar preços" busca os valores do dia e, depois dos primeiros usos, a média do que foi cobrado de
@@ -7,17 +7,19 @@ verdade passa a valer no lugar da tabela.
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import math
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
 from . import settings_store as st
-from .db import Expense, Job, iso, session_scope
+from .db import Expense, Job, Video, iso, session_scope
 
 RETRATO = "2026-12"
 
@@ -75,6 +77,7 @@ VIDEOS: tuple[Modelo, ...] = (
 IMAGEM = {m.id: m for m in IMAGENS}
 VIDEO = {m.id: m for m in VIDEOS}
 ROTEIRO_USD = 0.0016  # ~8 mil tokens lidos + 2 mil escritos no modelo de texto padrão
+RADAR_USD = 0.025  # até três buscas na web mais a leitura das páginas
 PROMPTS_USD = 0.0008  # descrever as cenas para a IA de imagem
 
 # O que cada visual faz com a IA (o resto do vídeo é sempre feito por código, sem custo)
@@ -85,16 +88,32 @@ MODOS_IA = {
 }
 
 # quadros por segundo desenhados até a VM mostrar o ritmo dela (medido na máquina ARM do GitHub, com folga)
-RITMO_PADRAO = {"papel": 9.0, "cinema": 6.0, "3d": 10.5, "ia": 9.0}
+RITMO_PADRAO = {
+    "papel": 9.0,
+    "gibi": 11.2,
+    "neon": 7.5,
+    "vitral": 7.9,
+    "cordel": 11.1,
+    "jornal": 7.5,
+    "giz": 9.6,
+    "planta": 10.4,
+    "game": 13.6,
+    "hacker": 6.8,
+    "mosaico": 6.6,
+    "aquarela": 8.5,
+    "cartaz": 9.5,
+    "feltro": 7.4,
+    "ia": 7.8,
+}
 
 
 # ------------------------------------------------------------------ dólar
 def dolar() -> float:
     """R$ que cada US$ 1 custa de verdade: cotação + IOF do cartão + taxa do OpenRouter."""
-    return _numero("usd_brl", 5.73) * (1 + _numero("usd_taxas", 9.0) / 100)
+    return numero("usd_brl", 5.73) * (1 + numero("usd_taxas", 9.0) / 100)
 
 
-def _numero(chave: str, padrao: float) -> float:
+def numero(chave: str, padrao: float) -> float:
     try:
         return float(str(st.get(chave) or padrao).replace(",", "."))
     except ValueError:
@@ -249,24 +268,25 @@ def registra(
     job_id: int | None = None,
     episode_id: int | None = None,
     note: str = "",
-) -> None:
-    """Anota um gasto (e soma no trabalho da fila, se houver)."""
+) -> int:
+    """Anota um gasto (e soma no trabalho da fila, se houver). Devolve o número da anotação."""
     with session_scope() as s:
-        s.add(
-            Expense(
-                kind=kind,
-                model=model[:120],
-                usd=float(usd or 0),
-                units=float(units or 0),
-                look=look,
-                job_id=job_id,
-                episode_id=episode_id,
-                note=note[:300],
-            )
+        gasto = Expense(
+            kind=kind,
+            model=model[:120],
+            usd=float(usd or 0),
+            units=float(units or 0),
+            look=look,
+            job_id=job_id,
+            episode_id=episode_id,
+            note=note[:300],
         )
+        s.add(gasto)
+        s.flush()
         if job_id and usd:  # a soma é feita no banco: duas imagens pagas ao mesmo tempo não se atropelam
             total = func.coalesce(Job.cost_usd, 0.0) + float(usd)
             s.execute(update(Job).where(Job.id == job_id).values(cost_usd=total))
+        return gasto.id
 
 
 def fuso() -> ZoneInfo:
@@ -289,13 +309,86 @@ def gasto_mes(db: Session, agora: datetime | None = None) -> float:
     return float(db.execute(q).scalar() or 0.0)
 
 
-def gasto_do_trabalho(db: Session, job_id: int | None) -> float:
-    q = select(func.coalesce(func.sum(Expense.usd), 0.0)).where(Expense.job_id == job_id)
-    return float(db.execute(q).scalar() or 0.0) if job_id else 0.0
+def gasto_desde(db: Session, quando: datetime) -> float:
+    quando = quando.astimezone(
+        timezone.utc
+    )  # o SQLite guarda sem fuso: comparar em outra hora daria outro dia
+    q = select(func.coalesce(func.sum(Expense.usd), 0.0)).where(Expense.created_at >= quando)
+    return float(db.execute(q).scalar() or 0.0)
+
+
+def _hora(d: datetime) -> datetime:
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def por_video(db: Session, videos: list[Video]) -> dict[int, dict]:
+    """O que cada vídeo gastou com IA, item por item, do jeito que o OpenRouter cobrou.
+
+    O roteiro e as imagens pagas antes de o vídeo ficar pronto (até numa gravação que falhou) contam no vídeo que
+    saiu delas. Gravar de novo soma só o que for novo, porque o que já foi pago é reaproveitado.
+    """
+    episodios = {int(e) for v in videos if (e := (v.meta or {}).get("episodio"))}
+    trabalhos = {v.job_id: v.id for v in videos if v.job_id}
+    contas: dict[int, list[Expense]] = {v.id: [] for v in videos}
+    if not episodios and not trabalhos:
+        return {}
+    gravacoes: dict[int, list[Video]] = {}
+    if episodios:
+        for v in db.execute(
+            select(Video).where(Video.meta["episodio"].as_integer().in_(episodios)).order_by(Video.id)
+        ).scalars():
+            gravacoes.setdefault(int(v.meta["episodio"]), []).append(v)
+    gastos = select(Expense).where(
+        Expense.usd > 0, or_(Expense.episode_id.in_(episodios), Expense.job_id.in_(trabalhos))
+    )
+    for e in db.execute(gastos.order_by(Expense.id)).scalars():
+        dono = trabalhos.get(e.job_id)
+        if dono is None:
+            feitos = gravacoes.get(e.episode_id or 0, [])
+            dono = next((v.id for v in feitos if e.job_id and v.job_id == e.job_id), None) or next(
+                (v.id for v in feitos if _hora(v.created_at) >= _hora(e.created_at)), None
+            )
+        if dono in contas:
+            contas[dono].append(e)
+    return {k: _conta(linhas) for k, linhas in contas.items()}
+
+
+def do_episodio(db: Session, episode_id: int) -> dict:
+    """Tudo o que já foi gasto com um vídeo que ainda está sendo feito."""
+    return _conta(
+        db.execute(select(Expense).where(Expense.usd > 0, Expense.episode_id == episode_id)).scalars().all()
+    )
+
+
+def _conta(linhas: list[Expense]) -> dict:
+    itens: dict[tuple, dict] = {}
+    for e in linhas:
+        i = itens.setdefault((e.kind, e.model), {"tipo": e.kind, "modelo": e.model, "qtd": 0.0, "usd": 0.0})
+        i["qtd"] += e.units or 0
+        i["usd"] += e.usd
+    usd = sum(i["usd"] for i in itens.values())
+    return {
+        "usd": round(usd, 5),
+        "brl": reais(usd),
+        "itens": [
+            {**i, "qtd": round(i["qtd"], 1), "usd": round(i["usd"], 5), "brl": reais(i["usd"])}
+            for i in sorted(itens.values(), key=lambda x: -x["usd"])
+        ],
+    }
+
+
+def liga_ao_episodio(db: Session, ids: list[int], episode_id: int) -> None:
+    """O roteiro escrito antes de o vídeo existir passa a contar na conta dele."""
+    if ids:
+        db.execute(
+            update(Expense)
+            .where(Expense.id.in_(ids[:50]), Expense.episode_id.is_(None), Expense.job_id.is_(None))
+            .values(episode_id=episode_id)
+        )
 
 
 def teto_brl() -> float:
-    return _numero("budget_brl", 50.0)
+    return numero("budget_brl", 50.0)
 
 
 def confere_orcamento(db: Session, usd: float) -> None:
@@ -331,7 +424,8 @@ def resumo(db: Session, agora: datetime | None = None) -> dict:
     dias = {(agora.astimezone(tz) - timedelta(days=i)).date().isoformat(): {} for i in range(29, -1, -1)}
     meses = {inicio_do_mes(agora, i).astimezone(tz).strftime("%Y-%m"): 0.0 for i in range(5, -1, -1)}
     tipos: dict[str, float] = {}
-    mes_atual = agora.astimezone(tz).strftime("%Y-%m")
+    modelos: dict[str, dict] = {}
+    hoje, mes_atual = agora.astimezone(tz).date().isoformat(), agora.astimezone(tz).strftime("%Y-%m")
     for e in linhas:
         quando = (
             e.created_at if e.created_at.tzinfo else e.created_at.replace(tzinfo=timezone.utc)
@@ -343,6 +437,9 @@ def resumo(db: Session, agora: datetime | None = None) -> dict:
             meses[m] += e.usd
         if m == mes_atual:
             tipos[e.kind] = tipos.get(e.kind, 0.0) + e.usd
+            x = modelos.setdefault(e.model or "sem nome", {"tipo": e.kind, "usd": 0.0, "usos": 0})
+            x["usd"] += e.usd
+            x["usos"] += 1
     ultimas = [
         {
             "id": e.id,
@@ -351,26 +448,80 @@ def resumo(db: Session, agora: datetime | None = None) -> dict:
             "usd": round(e.usd, 5),
             "brl": reais(e.usd),
             "nota": e.note,
+            "visual": e.look,
+            "episodio": e.episode_id,
             "quando": iso(e.created_at),
         }
         for e in linhas[-25:][::-1]
     ]
+    videos = db.execute(select(Video).order_by(Video.id.desc()).limit(40)).scalars().all()
+    contas = por_video(db, list(videos))
+    feitos = [
+        {
+            "id": v.id,
+            "titulo": v.title,
+            "visual": (v.meta or {}).get("look", ""),
+            "mini": f"/media/{v.thumb_path}" if v.thumb_path else "",
+            "quando": iso(v.created_at),
+            **(contas.get(v.id) or _conta([])),
+        }
+        for v in videos
+    ]
+    do_mes = [v for v, x in zip(feitos, videos, strict=True) if _hora(x.created_at) >= inicio_do_mes(agora)]
     mes = gasto_mes(db, agora)
     teto = teto_brl()
     return {
         "mes_usd": round(mes, 4),
         "mes_brl": round(reais(mes), 2),
+        "hoje_brl": round(reais(sum(dias[hoje].values())), 4),
+        "semana_brl": round(reais(gasto_desde(db, agora - timedelta(days=7))), 4),
+        "total_brl": round(reais(gasto_desde(db, datetime(2020, 1, 1, tzinfo=timezone.utc))), 2),
+        "videos_mes": len(do_mes),
+        "media_video_brl": round(sum(v["brl"] for v in do_mes) / len(do_mes), 4) if do_mes else 0,
+        "videos": feitos,
+        "por_modelo": [
+            {"modelo": k, "tipo": x["tipo"], "usos": x["usos"], "brl": round(reais(x["usd"]), 4)}
+            for k, x in sorted(modelos.items(), key=lambda q: -q[1]["usd"])
+        ],
         "teto_brl": teto,
         "usado_pct": round(min(100.0, 100 * reais(mes) / teto), 1) if teto > 0 else 0,
         "dolar": round(dolar(), 3),
-        "cotacao": _numero("usd_brl", 5.73),
-        "taxas": _numero("usd_taxas", 9.0),
+        "cotacao": numero("usd_brl", 5.73),
+        "taxas": numero("usd_taxas", 9.0),
         "por_tipo": {k: round(reais(v), 4) for k, v in tipos.items()},
         "dias": [{"dia": d, **{k: round(reais(x), 4) for k, x in v.items()}} for d, v in dias.items()],
         "meses": [{"mes": m, "brl": round(reais(v), 2)} for m, v in meses.items()],
         "ultimas": ultimas,
         "precos_em": _guardados().get("quando", ""),
     }
+
+
+def planilha(db: Session) -> str:
+    """Todos os gastos em CSV, no formato que o Excel e o Google Planilhas brasileiros abrem direto."""
+    nomes = dict(db.execute(select(Video.job_id, Video.title).where(Video.job_id.is_not(None))).all())
+    saida = io.StringIO()
+    w = csv.writer(saida, delimiter=";")
+    w.writerow(["quando", "tipo", "modelo", "quantidade", "dolar", "reais", "anotacao", "video"])
+    br = lambda v, n: f"{v:.{n}f}".replace(".", ",")  # noqa: E731
+    for e in db.execute(select(Expense).order_by(Expense.id.desc()).limit(20000)).scalars():
+        w.writerow(
+            [
+                _hora(e.created_at).astimezone(fuso()).strftime("%d/%m/%Y %H:%M"),
+                e.kind,
+                e.model,
+                br(e.units or 0, 1),
+                br(e.usd, 5),
+                br(reais(e.usd), 4),
+                _sem_formula(e.note),
+                _sem_formula(nomes.get(e.job_id) or ""),
+            ]
+        )
+    return saida.getvalue()
+
+
+def _sem_formula(txt: str) -> str:
+    """Um título que começa com = ou + viraria conta na planilha."""
+    return "'" + txt if txt[:1] in ("=", "+", "-", "@") else txt
 
 
 # ------------------------------------------------------------------ preços do dia

@@ -1,0 +1,21 @@
+titulo: Esse pregador do vídeo não existe
+tema: atual
+musica: profundo
+gancho: Esse pregador *não existe*
+selo: Alerta
+legenda: Rosto feito por IA, voz feita por IA e um Pix de verdade. Antes de doar, confira. 🕵️💸
+hashtags: #deepfake #golpe #doacao #igreja #codigodafe
+# igreja_hoje
+[=mascote_ia@73x1.25.microfone; =david@27x1.25.susto; titulo:ESSE PREGADOR *NÃO EXISTE*] Ele fala bonito, chora, e no final pede um *Pix*. Só tem um problema: esse pregador não existe.
+# laboratorio
+[=robo@50x1.35.fala; fluxo:ROSTO FALSO / VOZ FALSA / HISTÓRIA TRISTE / PIX DE VERDADE] O rosto foi feito por inteligência artificial. A voz também. A única coisa *real* ali é a chave do Pix.
+# cidade
+[=vovo@28x1.15.celular; =jornal@74x1.3; b:JÁ ACONTECEU NO BRASIL] Já apareceram por aqui vídeos falsos de religiosos pedindo doação. E muita gente boa caiu, por *amor*.
+# floresta | Mateus 7:15
+[=jesus@26x1.15.explica; =ovelha@60x1.1; =lobo@82x1.2; verso:@Mt 7:15|vestidos de ovelhas] Jesus avisou: tem *lobo* vestido de ovelha. Hoje, a fantasia é digital.
+# quarto_dev
+[=david@50x1.4.mostra:lupa; lista:PROCURE O CANAL OFICIAL DA IGREJA/LEIA O NOME QUE APARECE NO PIX/REPARE NA BOCA E NAS MÃOS] Como conferir? Procura o canal *oficial* da igreja. [item+] Lê o nome que aparece no Pix. [item+] E repara na boca e nas mãos. [item+]
+# cozinha
+[=missionaria@28x1.15.oferece:cesto; =mascote_pao@73x1.1+alegre; frase:Não pare de ajudar. Ajude de olhos abertos.] E não para de *ajudar* por causa disso! Só ajuda de olhos abertos.
+# estudio
+[=david@50x1.5.aponta; siga:@] Manda para aquela pessoa que *compartilha* tudo. E segue o Código da Fé.

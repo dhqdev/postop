@@ -14,6 +14,6 @@ hashtags: #parabolas #paciencia #oracao #jesus #codigodafe
 # estudio
 [=david@50x1.5.sente; frase:Deus trabalha em segundo plano.] Mas você orou por alguém e parece que nada mudou? Calma. Deus também trabalha em *segundo plano*.
 # trigal | Marcos 4:28
-[=mascote_semente@20x1.1.festa; =broto@48x1.3; *trigo@62x1.3; *mascote_pao@82x1.05.alegre; fluxo:FOLHA/ESPIGA/GRÃO] Primeiro a folha. Depois a espiga. Depois o grão. E um belo dia, vira *pão*.
+[=mascote_semente@20x1.1.festa; =broto@48x1.3; *trigo@62x1.3; *mascote_pao@82x1.05+alegre; fluxo:FOLHA/ESPIGA/GRÃO] Primeiro a folha. Depois a espiga. Depois o grão. E um belo dia, vira *pão*.
 # estudio
 [=david@50x1.5.joinha; siga:@] Não desenterra a semente para conferir! *Continua* regando. E segue o Código da Fé.

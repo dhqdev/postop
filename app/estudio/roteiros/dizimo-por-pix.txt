@@ -1,0 +1,20 @@
+titulo: Dízimo por Pix vale menos?
+tema: polemica
+musica: leve
+selo: Polêmica
+legenda: Do gazofilácio ao QR code. O que mudou foi o caminho do dinheiro. E o coração? 💛📲
+hashtags: #dizimo #oferta #pix #igreja #codigodafe
+# igreja_hoje
+[=david@28x1.25.celular; =qr@74x1.25; titulo:DÍZIMO POR *PIX* VALE MENOS?] Na hora da oferta, aparece um QR code no telão. Metade pega o *celular*. A outra metade torce o nariz.
+# igreja
+[=vovo_f@27x1.15.nega; =jovem@73x1.15.celular; versus:NÃO GOSTO / virou boleto / perdeu o momento|GOSTO / é mais seguro / é tudo registrado] A vovó diz: perdeu o *momento*, parece que eu paguei um boleto. O jovem diz: ninguém anda mais com dinheiro!
+# templo | Marcos 12
+[=viuva@28x1.15.oferece:moedas; =jesus@74x1.15.senta; =bau@52x.9; b:JESUS OLHOU QUEM DAVA] Um dia, Jesus sentou perto do cofre do templo. Os ricos davam *muito*. Uma viúva deu duas moedinhas.
+# templo
+[=jesus@30x1.2.aponta; =viuva@74x1.1; verso:@Mc 12:43|deu mais] E ele disse que ela deu *mais* do que todos. Jesus não olhou o meio de pagamento. Olhou o coração.
+# estudio | 2 Coríntios 9:7
+[=david@50x1.4.le; verso:@2Co 9:7|com alegria; fx brilhos] Moeda, envelope ou Pix, a regra é a *mesma*: sem pressão e com alegria.
+# rede
+[=david@28x1.2.explica; =mascote_cadeado@75x1.1.joinha; lista:CONFIRA O NOME ANTES DE PAGAR/DESCONFIE DE COBRANÇA/ORE ANTES DE ENVIAR] E três cuidados. Confere o *nome* que aparece na tela. [item+] Desconfia de quem cobra com ameaça. [item+] E ora antes de apertar o botão. [item+]
+# estudio
+[=david@50x1.5.coracao; siga:@] E aí, na sua igreja é Pix, envelope ou os dois? Conta aqui, e segue o Código da Fé.

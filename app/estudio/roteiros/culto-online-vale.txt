@@ -1,0 +1,20 @@
+titulo: Culto online vale como igreja?
+tema: polemica
+musica: lofi
+selo: Polêmica
+legenda: Culto de pijama, café na mão e o celular apoiado na caneca. Conta ou não conta? ☕⛪
+hashtags: #cultoonline #igreja #comunhao #fe #codigodafe
+# sala_hoje
+[=david@50x1.4.bebe:caneca; =tv@82x1.1; titulo:CULTO *ONLINE* VALE?] Domingo, dez da manhã. Pijama, café e o culto passando na *televisão*. Isso vale como igreja?
+# hospital
+[=vovo_f@28x1.15.celular; =medica@74x1.1; *coracao@52,36; b:PARA MUITA GENTE É O ÚNICO JEITO] Para a vovó internada, vale *ouro*. Para quem trabalha no plantão ou mora longe, também.
+# sala_hoje
+[=jovem@50x1.3.dorme; =mascote_celular@80x.9+cansado; =pao@20; b:E PARA QUEM SÓ TEM PREGUIÇA?] Mas e quem pode ir, e ficou só por *preguiça*? Aí a conversa muda.
+# celula | Hebreus 10:25
+[=celula@50x1.05; verso:@Hb 10:25|congregar] Olha o que a carta aos Hebreus pede: não deixar de se *reunir*, para um animar o outro.
+# igreja_hoje
+[=david@27x1.2.abracae; =moca_hoje@73x1.15.abraca; versus:TELA / você assiste / ninguém nota|JUNTO / você participa / alguém te abraça] A tela te mostra o culto. Mas ela não percebe que você está *triste*, não te abraça, e não precisa do seu dom.
+# rio
+[=david@28x1.25.explica; =ponte@74x1.5; frase:O online é ponte. Não é sofá.] Então pensa assim: o online é *ponte*. Serve para chegar, para voltar, para não se perder. Não é para morar nela.
+# estudio
+[=david@50x1.5.acena; siga:@] Marca alguém que está fazendo falta no *banco* da igreja. E segue o Código da Fé.

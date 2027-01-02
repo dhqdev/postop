@@ -1,0 +1,20 @@
+titulo: IA que imita quem já morreu
+tema: atual
+musica: piano
+gancho: IA que *imita* quem já morreu
+legenda: Consolo ou ferida aberta? Se o luto está pesado demais, o CVV atende de graça, 24 horas, no 188. 🤍
+hashtags: #luto #saudade #inteligenciaartificial #esperanca #codigodafe
+# quarto_dev
+[=triste_hoje@72x1.2.celular; =david@27x1.25.pensa; titulo:IA QUE *IMITA* QUEM JÁ MORREU] Imagina receber uma mensagem de alguém que você já *enterrou*. Com a mesma voz. Com o mesmo jeito.
+# laboratorio
+[=mascote_ia@50x1.2.pensa; fluxo:FOTOS / ÁUDIOS / MENSAGENS / UMA CÓPIA] Já tem programa que faz isso. Ele junta fotos, áudios e conversas, e responde como se *fosse* a pessoa.
+# biblioteca | Cambridge, 2024
+[=cientista@28x1.15.explica; =professor@72x1.15.pensa; versus:PODE CONSOLAR / ouvir de novo / dizer o que faltou|PODE FERIR / a dor não fecha / alguém lucra] Pesquisadores de Cambridge pediram *regras*. Pode até consolar. Mas também pode prender a pessoa na dor, e virar negócio.
+# cemiterio | João 11:35
+[=jesus@28x1.2.chora; =marta@72x1.15.chora; verso:@Jo 11:35|chorou] Saudade não é falta de fé. Na porta do túmulo do *amigo*, Jesus chorou.
+# manha | 1 Tessalonicenses 4:13
+[=david@50x1.3.sente; *pomba@80,38; verso:@1Ts 4:13|esperança] Só que a nossa esperança não é uma *cópia*. É reencontro.
+# celula
+[=celula@50x1.05; frase:Precisa de ajuda? CVV 188, 24 horas e grátis.] Se o luto está pesado demais, não carrega *sozinho*. Fala com alguém hoje, ou liga 188.
+# estudio
+[=david@50x1.5.coracao; siga:@] De quem você sente saudade? Escreve só o *nome* aqui. E segue o Código da Fé.

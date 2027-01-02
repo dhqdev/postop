@@ -1,4 +1,4 @@
-"""Imagens e vídeos com IA pelo OpenRouter (usado só no visual "3D com IA").
+"""Imagens e vídeos com IA pelo OpenRouter (usado só no visual "Arte com IA").
 
 Formato das chamadas conferido no SDK oficial `@openrouter/sdk` (dez/2026):
 - POST /images            -> {data: [{b64_json, media_type}], usage: {cost}}

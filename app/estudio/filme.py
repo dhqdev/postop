@@ -21,9 +21,31 @@ from .roteiro import expande
 
 AQUI = Path(__file__).resolve().parent
 TAMANHOS = {"leve": 720, "cheio": 1080}
-VISUAIS = {"papel": "Papel", "cinema": "Cinema", "3d": "Estúdio 3D", "ia": "3D com IA"}
+# chave -> (nome, explicação). Os mesmos personagens, objetos e cenários, cada visual com o seu acabamento.
+LOOKS = {
+    "papel": ("Papel", "Recorte de papel com sombra, como no vídeo que você mandou."),
+    "gibi": ("Gibi", "Traço preto, retícula de pontinhos e balões: uma página de quadrinhos que se mexe."),
+    "neon": ("Neon", "Letreiros acesos numa noite escura, com brilho em cada contorno."),
+    "vitral": ("Vitral", "Vidro colorido com luz por trás, como janela de igreja antiga."),
+    "cordel": ("Cordel", "Xilogravura em preto sobre papel cru, com cara de feira do Nordeste."),
+    "jornal": ("Jornal", "Recortes de jornal, retícula e manchetes: ótimo para assunto do momento."),
+    "giz": ("Giz na lousa", "Desenho de giz numa lousa verde, como aula de quadro."),
+    "planta": ("Planta azul", "Projeto de arquiteto: linha branca, medidas e papel azul."),
+    "game": ("Videogame", "Mundo de blocos e pontinhos, com placar e vidas na tela."),
+    "hacker": ("Hacker", "Tela de terminal verde, com ruído de monitor antigo."),
+    "mosaico": ("Mosaico", "Pedrinhas coloridas encaixadas, como nas igrejas dos primeiros séculos."),
+    "aquarela": ("Aquarela", "Tinta com água no papel: manchas macias e bordas que escorrem."),
+    "cartaz": ("Cartaz", "Três cores chapadas e formas grandes, como cartaz de rua."),
+    "feltro": ("Feltro", "Bonecos de feltro com costura aparente, macios e coloridos."),
+    "ia": ("Arte com IA", "A IA pinta os cenários de cada cena e os recortes entram por cima. Tem custo."),
+}
+VISUAIS = {k: nome for k, (nome, _) in LOOKS.items()}
+GRATIS = tuple(k for k in VISUAIS if k != "ia")
+# visuais que já existiram: vídeos gravados continuam com o nome certo; o que ainda não foi gravado troca
+APOSENTADOS = {"3d": "Estúdio 3D", "cinema": "Cinema"}
+NO_LUGAR = {"3d": "gibi", "cinema": "neon"}
 
-# o jeito da animação: chave -> (nome, explicação). O formato dos personagens só vale no Papel.
+# o jeito da animação: chave -> (nome, explicação)
 FORMATOS = {
     "variado": ("De todo jeito", "Cada pessoa com o seu corpo, rosto e nariz: alta, baixa, larga, magra."),
     "cabecao": ("Cabeção", "Cabeça grande e corpo pequeno, bem de desenho animado."),
@@ -42,7 +64,43 @@ CAMERAS = {
     "viva": ("Viva", "Passeia pela cena e chega perto de quem fala."),
     "parada": ("Parada", "Quase não se mexe."),
 }
-ANIMACAO = {"formato": FORMATOS, "passagens": PASSAGENS, "camera": CAMERAS}
+ABERTURAS = {
+    "variadas": ("Variada", "O tema do vídeo escolhe, e a cada vídeo muda."),
+    "impacto": ("Impacto", "As palavras batem na tela e tudo treme."),
+    "explosao": ("Explosão", "Raios, estouro e os objetos do vídeo voando."),
+    "tunel": ("Túnel", "Um mergulho de quadro em quadro até o título."),
+    "plantao": ("Plantão", "Tarja de urgência, sirene e manchete."),
+    "notificacoes": ("Notificações", "Um monte de avisos pula na tela, um em cima do outro."),
+    "dossie": ("Dossiê", "Pasta de caso, fotos presas e carimbo."),
+    "busca": ("Busca", "Alguém digita a pergunta que todo mundo faz."),
+    "cortina": ("Cortina", "As cortinas se abrem com holofotes."),
+    "glitch": ("Interferência", "O sinal falha e o título aparece."),
+    "vidro": ("Vidro quebrado", "A tela trinca e cai em pedaços."),
+    "chuva": ("Chuva de objetos", "Os objetos do vídeo despencam em volta do título."),
+    "duelo": ("Duelo", "Dois lados se enfrentam, com um raio no meio."),
+    "cartoes": ("Cartões", "Uma palavra por cartão, no ritmo da batida."),
+    "nenhuma": ("Sem abertura", "O vídeo começa direto na primeira cena."),
+}
+ADERECOS = {
+    "muitos": ("Muitos", "Cada coisa que é falada pula na tela como figurinha."),
+    "nenhum": ("Só os do roteiro", "Aparece só o que o roteiro manda."),
+}
+ANIMACAO = {
+    "abertura": ABERTURAS,
+    "aderecos": ADERECOS,
+    "formato": FORMATOS,
+    "passagens": PASSAGENS,
+    "camera": CAMERAS,
+}
+
+
+def formatos_do(look: str) -> list[str]:
+    """Os formatos de personagem que combinam com o acabamento deste visual."""
+    return list(FORMATOS) if look == "papel" else ["variado", "cabecao", "palito", "classico"]
+
+
+def nome_visual(look: str) -> str:
+    return VISUAIS.get(look) or (f"{APOSENTADOS[look]} (aposentado)" if look in APOSENTADOS else look)
 
 
 def animacao(*camadas: dict) -> dict:
@@ -67,11 +125,16 @@ class Opcoes:
     vol_musica: float = 0.45
     vol_sons: float = 1.0
     nucleos: int = 2
-    personagem: dict = field(default_factory=dict)  # receita do papel e roupa 3D
+    personagem: dict = field(default_factory=dict)  # a receita do seu boneco: {"receita": ..., "roupa": ...}
     produto: dict | None = None  # {nome, preco, chamada, imagem (Path)}
     perfil: str = ""
     legendas: bool = True
-    extras: dict = field(default_factory=dict)  # jeito da animação: formato, passagens e câmera
+    extras: dict = field(default_factory=dict)  # jeito da animação: abertura, formato, passagens e câmera
+    # o que a abertura usa: o tema decide o tipo, o gancho é a frase de impacto e o selo é o carimbo
+    tema: str = ""
+    gancho: str = ""
+    selo: str = ""
+    abertura: str = ""  # a do roteiro; a escolhida no painel vem em extras
 
 
 def node() -> str:
@@ -95,6 +158,11 @@ def _comando(modo: str, arq: Path, *resto: str) -> list[str]:
     ]
 
 
+def _ambiente() -> dict:
+    """Telas grandes em blocos próprios: o Linux as recebe de volta assim que a cena acaba (menos 400 MB no pico)."""
+    return {"MALLOC_MMAP_THRESHOLD_": "262144", **os.environ}
+
+
 def _linhas(proc: subprocess.Popen):
     for linha in proc.stdout:
         try:
@@ -107,7 +175,9 @@ def chama(modo: str, video: dict, pasta: Path, *resto: str, timeout: int = 180) 
     """Comandos curtos do desenhista (plano, foto): devolve a última resposta."""
     arq = pasta / f"{modo}.json"
     arq.write_text(json.dumps(video, ensure_ascii=False), "utf-8")
-    r = subprocess.run(_comando(modo, arq, *resto), capture_output=True, text=True, timeout=timeout)
+    r = subprocess.run(
+        _comando(modo, arq, *resto), capture_output=True, text=True, timeout=timeout, env=_ambiente()
+    )
     ultima: dict = {}
     for linha in r.stdout.splitlines():
         try:
@@ -127,6 +197,10 @@ def video_json(cenas: list[dict], op: Opcoes, ref: str) -> dict:
         "personagem": op.personagem or None,
         "nucleos": op.nucleos,
         "opcoes": {**op.extras, "legendas": op.legendas},
+        "tema": op.tema,
+        "gancho": op.gancho,
+        "selo": op.selo,
+        "abertura": op.abertura,
         "fotos": {},
         "cenas": [
             {
@@ -230,7 +304,7 @@ def faz(
     # 5) capa
     andou(98, "Fazendo a capa")
     capa = destino.with_suffix(".jpg")
-    na_capa = min(max(1.6, plano["cenas"][0]["dur"] - 0.6), 2.6)
+    na_capa = (plano.get("abertura") or {}).get("capa") or min(max(1.6, plano["cenas"][0]["dur"] - 0.6), 2.6)
     chama("foto", {**video, "audio": None}, pasta, str(capa), "0", f"{na_capa:.2f}")
     mini = destino.with_name(destino.stem + "_mini.jpg")
     ffmpeg("-i", str(capa), "-vf", "scale=360:-2", "-q:v", "4", str(mini))
@@ -249,7 +323,9 @@ def faz(
 def _filma(video: dict, pasta: Path, andou, log, cancelado) -> dict:
     arq = pasta / "filma.json"
     arq.write_text(json.dumps(video, ensure_ascii=False), "utf-8")
-    proc = subprocess.Popen(_comando("filma", arq), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    proc = subprocess.Popen(
+        _comando("filma", arq), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=_ambiente()
+    )
     erros: list[str] = []
     leitor = threading.Thread(target=lambda: erros.append(proc.stderr.read()), daemon=True)
     leitor.start()

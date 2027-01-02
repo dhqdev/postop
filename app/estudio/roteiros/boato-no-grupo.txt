@@ -1,0 +1,20 @@
+titulo: Você já espalhou mentira no grupo da igreja?
+tema: atual
+musica: travessa
+gancho: Mentira no grupo da *igreja*?
+selo: Alerta
+legenda: "Repassem para todos!" Calma. Êxodo 23 já falava disso antes de existir internet. 🔥📲
+hashtags: #fakenews #grupodaigreja #verdade #fe #codigodafe
+# celula
+[=vovo_f@72x1.2.celular+susto; =david@27x1.25.duvida; titulo:MENTIRA NO GRUPO DA *IGREJA*?] Urgente! Repassem para *todos*! Quem nunca recebeu uma dessas no grupo da igreja?
+# floresta | Provérbios 26:20
+[=mascote_celular@26x1.1.corre; =fogueira@66x1.5; =lenha@86x1; verso:@Pv 26:20|Por falta de lenha] O boato é um *fogo*. E cada vez que eu compartilho, jogo mais lenha.
+# sinai | Êxodo 23:1
+[=moises@50x1.25.mostra:tabuas; verso:@Ex 23:1|não espalhará] Deus tratou disso na lei de Moisés. E repara: ele não falou só de quem *inventa*. Falou de quem espalha.
+# quarto_dev
+[=david@50x1.4.mostra:lupa; lista:QUEM PUBLICOU?/QUAL É A DATA?/SAIU EM MAIS DE UM LUGAR?] Antes de repassar, três perguntas. *Quem* publicou? [item+] Qual é a data? [item+] Saiu em mais de um lugar sério? [item+]
+# rede
+[=mascote_chat@27x1.1.vergonha; =vovo_f@73x1.15.joinha; chat:Vovó: gente, eu errei! / Vovó: aquela notícia era falsa] Já mandou, e era mentira? *Volta* lá e corrige. Pedir desculpa também é testemunho.
+# estudio
+[=david@50x1.5.coracao; frase:Não seja a lenha. Seja a água.] Não seja a lenha. Seja a *água*.
+[david.aponta; siga:@] Manda este no grupo da igreja, que este pode! E segue o Código da Fé.

@@ -6,7 +6,7 @@ const jaPostado = (v) => ["published", "inbox"].includes(v.tiktok_status);
 routes["/videos"] = async (query) => {
   const novo = Number(query.get("novo") || 0), job = query.get("job"); let filtro = novo || job ? "all" : sessionStorage.getItem("vFiltro") || "all", eps = new Map(), primeira = true;
   $("#view").innerHTML = pageHead("film", "Vídeos", job ? `Do trabalho nº ${esc(job)} da fila · <a href="#/videos">ver todos</a>` : "Assista, agende e poste.", `<a class="btn primary" href="#/criar">${ic("wand", "sm")} Criar vídeo</a>`) +
-    `<div class="toolbar"><div class="chips rol" id="filtros"></div></div><div id="list" class="videos"></div>`;
+    `<div id="v-parados"></div><div class="toolbar"><div class="chips rol" id="filtros"></div></div><div id="list" class="videos"></div>`;
   const grupo = (v) => { const e = eps.get(v.id); return v.kind !== "canal" ? "antigo" : jaPostado(v) ? "posted" : e?.status === "aprovar_video" ? "aprovar" : e?.status === "pronto" && e.quando && new Date(e.quando) > new Date() ? "marcado" : "guardado"; };
   const desenha = () => {
     const l = $("#list"); if (!l) return; const n = {}; state.videos.forEach((v) => { n[grupo(v)] = (n[grupo(v)] || 0) + 1; n.all = (n.all || 0) + 1; }); if (filtro !== "all" && !n[filtro]) filtro = "all";
@@ -20,6 +20,7 @@ routes["/videos"] = async (query) => {
   every(8000, async () => {
     const [v, e] = await Promise.all([api("/api/videos" + (job ? `?job_id=${encodeURIComponent(job)}` : "?limit=300")), api("/api/episodios?limit=300")]);
     state.videos = v; eps = new Map(e.filter((x) => x.video_id).map((x) => [x.video_id, x])); state.eps = eps; desenha();
+    const el = $("#v-parados"), h = job ? "" : avisoParados(v.filter((x) => grupo(x) === "guardado" && eps.get(x.id)?.status === "pronto" && !eps.get(x.id).so_guardar && !x.meta?.apagado).length); if (el && el._h !== h) { el._h = h; el.innerHTML = h; }
   });
 };
 function cartaoVideo(v, e) {
@@ -28,7 +29,7 @@ function cartaoVideo(v, e) {
       <span class="pill">${v.kind === "canal" ? ic(LOOK[v.meta?.look]?.[1] || "film") + (LOOK[v.meta?.look]?.[0] || "Vídeo") : ic("film") + "Antigo"}</span><span class="pill right">${fmtDur(v.duration)}</span></button>
     <div class="body"><h3 class="title">${esc(v.title)}</h3>
       <div class="estado">${e?.status === "aprovar_video" ? badge("aprovar_video") : v.tiktok_status ? badge(v.tiktok_status) : marcado ? `<span class="badge espera">${ic("calendar", "sm")}${esc(fmtQuando(e.quando))}</span>` : `<span class="badge">não postado</span>`}
-        ${v.meta?.tiktok_url ? `<a class="small" href="${esc(v.meta.tiktok_url)}" target="_blank" rel="noopener">ver no TikTok ${ic("external", "sm")}</a>` : ""}${v.meta?.custo_brl != null ? `<span class="small muted" title="O que a IA cobrou neste vídeo">${fmtBrl(v.meta.custo_brl)}</span>` : ""}${e?.erro && !v.tiktok_error ? `<span class="err small">${esc(e.erro.slice(0, 140))}</span>` : ""}</div>
+        ${v.meta?.tiktok_url ? `<a class="small" href="${esc(v.meta.tiktok_url)}" target="_blank" rel="noopener">ver no TikTok ${ic("external", "sm")}</a>` : ""}${v.kind === "canal" ? `<span class="small muted gasto" title="O que a IA cobrou neste vídeo">${ic("coin", "sm")}${miudo(v.gasto?.brl)}</span>` : ""}${e?.erro && !v.tiktok_error ? `<span class="err small">${esc(e.erro.slice(0, 140))}</span>` : ""}</div>
       ${v.tiktok_error ? `<div class="err small">${esc(v.tiktok_error.slice(0, 200))}</div>` : ""}${sumiu ? `<div class="small muted">Arquivo apagado pela limpeza automática.</div>` : ""}
       <div class="actions">${sumiu ? "" : e?.status === "aprovar_video" ? `<button type="button" class="btn small primary" data-act="ep-ve" data-id="${e.id}">${ic("eye", "sm")} Aprovar</button>` : `<button type="button" class="btn small primary" data-act="video-post" data-id="${v.id}">${ic("send", "sm")} ${jaPostado(v) ? "Repostar" : "Postar"}</button>`}
         ${e?.status === "pronto" && !sumiu ? `<button type="button" class="icon-btn" data-act="video-marca" data-id="${v.id}" title="Agendar" aria-label="Agendar">${ic("calendar")}</button>` : ""}
@@ -38,9 +39,11 @@ function cartaoVideo(v, e) {
 ACTIONS["video-ve"] = (d) => {
   const v = state.videos.find((x) => x.id === Number(d.id)), e = state.eps.get(v.id);
   modal(esc(v.title), `<div class="ve"><video src="${esc(v.url)}" poster="${esc(v.thumb)}" controls playsinline autoplay></video><div><p>${esc(v.caption || "")}</p><p class="small muted">${esc(v.hashtags || "")}</p>
-      <p class="small muted">${etiquetaLook(v.meta?.look)} ${fmtDur(v.duration)}${v.meta?.custo_brl != null ? ` · IA: ${fmtBrl(v.meta.custo_brl)}` : ""} · gravado ${esc(fmtAgo(v.created_at))}</p>
+      <p class="small muted">${etiquetaLook(v.meta?.look)} ${fmtDur(v.duration)} · gravado ${esc(fmtAgo(v.created_at))}</p>${v.kind === "canal" ? contaDoVideo(v.gasto) : ""}
       <div class="pilha"><button type="button" class="btn primary block" data-act="video-post" data-id="${v.id}">${ic("send", "sm")} ${jaPostado(v) ? "Repostar" : "Postar no TikTok"}</button>${e ? `<a class="btn block" href="#/criar?id=${e.id}">${ic("edit", "sm")} Abrir roteiro</a>` : ""}<a class="btn ghost block" href="${esc(v.url)}" download>${ic("download", "sm")} Baixar</a></div></div></div>`, "", "larga");
 };
+/* quanto este vídeo gastou, item por item */
+const contaDoVideo = (g) => !g?.itens?.length ? `<div class="callout ok">${ic("coin")}<div>Este vídeo não usou IA paga: <b>R$ 0,00</b>.</div></div>` : `<table class="conta"><tbody>${g.itens.map((i) => `<tr><td>${esc(nomeGasto(i.tipo))}${i.tipo === "imagem" && i.qtd > 1 ? ` <span class="muted">× ${Math.round(i.qtd)}</span>` : i.tipo === "video" ? ` <span class="muted">${Math.round(i.qtd)} s</span>` : ""}<br><span class="small muted quebra">${esc(i.modelo)}</span></td><td>${miudo(i.brl)}</td></tr>`).join("")}<tr class="soma"><td>Gasto deste vídeo</td><td>${miudo(g.brl)}</td></tr></tbody></table>`;
 ACTIONS["abre-ep"] = (d) => vai(`/criar?id=${d.id}`);
 ACTIONS["video-delete"] = (d) => confirmBox("Apagar este vídeo?", "O arquivo sai do servidor. O que já foi postado no TikTok continua lá.", "Apagar", async () => { await api(`/api/videos/${d.id}`, { method: "DELETE" }); toast("Apagado"); refreshView(); });
 ACTIONS["video-marca"] = (d) => {
@@ -68,7 +71,7 @@ async function mandaPost(id, body) {
 /* Segue as regras de tela da Content Posting API: conta visível, privacidade sem valor padrão, interações
    desmarcadas, aviso de conteúdo comercial e consentimento de música antes do botão. */
 ACTIONS["video-post"] = async (d) => {
-  const id = Number(d.id), v = state.videos.find((x) => x.id === id), s = await loadSettings(), caminho = valor("publisher") || "rascunho", temUP = Boolean(setting("upload_post_key")?.is_set && valor("upload_post_user"));
+  const id = Number(d.id), v = state.videos.find((x) => x.id === id), s = await loadSettings(), caminho = state.canal.publisher === "nao" ? "rascunho" : state.canal.publisher, temUP = Boolean(setting("upload_post_key")?.is_set && valor("upload_post_user"));
   const up = caminho === "upload_post"; if (!s.tiktok.connected && !temUP) return modal(up ? "Falta completar o Upload-Post" : "Falta conectar o TikTok", `<p class="muted">${up ? "Coloque a chave e o nome do perfil do Upload-Post na aba TikTok para o painel postar." : "Conecte a sua conta para o painel postar."} Enquanto isso, você pode baixar o vídeo e subir pelo celular.</p>`, `<a class="btn" href="${esc(v.url)}" download>${ic("download", "sm")} Baixar vídeo</a><a class="btn primary" href="#/tiktok">${ic("link", "sm")} ${up ? "Completar" : "Conectar"}</a>`);
   const texto = [v.caption || v.title, v.hashtags].filter(Boolean).join("\n\n"); let conta = null, erroConta = "";
   if (s.tiktok.connected) { try { conta = await api("/api/tiktok/creator"); } catch (e) { erroConta = e.message; } }

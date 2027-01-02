@@ -12,10 +12,10 @@ from ..config import config
 from ..db import Episode, Idea, Product, Video, session_scope
 from ..estudio import cenas_ia, filme, roteirista, voz
 from ..estudio.roteiro import TEMA, duracao_estimada, expande, pronto
-from ..openrouter import OpenRouter
+from ..openrouter import OpenRouter, OpenRouterError
 from . import Cancelled, Ctx
 
-# o seu personagem na versão de papel: o rosto e as três roupas (as mesmas do 3D)
+# o seu personagem: o rosto e as três roupas
 RECEITA = (
     "h2 #4A2E1E/topete barba:completo sob:grossa roupa:#8E9AAC:terno:ceu gravata:#7FA9D6 sapato:#5A4032 "
     "corpo:david rosto:david nariz:gota"
@@ -32,7 +32,7 @@ class CanalErro(RuntimeError):
 
 
 def com_roupa(receita: str, roupa: str) -> str:
-    """Troca só a roupa do personagem de papel; rosto, cabelo e barba ficam."""
+    """Troca só a roupa do personagem; rosto, cabelo e barba ficam."""
     rosto = [
         q
         for q in receita.split()
@@ -52,8 +52,34 @@ def conversa(job_id: int | None = None, episode_id: int | None = None, nota: str
 
     def fala(system: str, user: str, max_tokens: int):
         dados, usd, modelo = cliente.chat_json(modelos, system, user, max_tokens)
-        custos.registra("roteiro", modelo, usd, 1, job_id=job_id, episode_id=episode_id, note=nota)
+        gastos.append(
+            custos.registra("roteiro", modelo, usd, 1, job_id=job_id, episode_id=episode_id, note=nota)
+        )
         return dados, usd, modelo
+
+    gastos: list[int] = []
+    fala.gastos = gastos  # as anotações de gasto, para ligar ao vídeo que nascer deste texto
+    return fala
+
+
+def pesquisa(nota: str = "Radar"):
+    """Uma função que procura na web pelo OpenRouter, devolve as páginas lidas e anota o gasto."""
+    chave = st.get("openrouter_api_key")
+    if not chave:
+        raise CanalErro("O radar procura na web pelo OpenRouter: coloque a sua chave em Configurações.")
+    cliente = OpenRouter(chave)
+
+    def fala(system: str, user: str, max_tokens: int):
+        try:
+            dados, fontes, usd, modelo = cliente.pesquisa_json(
+                [st.get("text_model"), st.get("text_fallback_model")], system, user, max_tokens
+            )
+        except OpenRouterError as exc:
+            if gasto := getattr(exc, "gasto", 0.0):
+                custos.registra("roteiro", st.get("text_model"), gasto, 1, note=f"{nota} (sem resultado)")
+            raise
+        custos.registra("roteiro", modelo, usd, 1, note=nota)
+        return dados, fontes, usd, modelo
 
     return fala
 
@@ -113,7 +139,7 @@ def escreve_roteiro(
         tamanho=pedido.get("tamanho", "curto"),
         produto=produto,
         evitar=evitar,
-        look=ep.look,
+        fato=pedido.get("fato"),
     )
     return r, avisos, usd
 
@@ -121,18 +147,19 @@ def escreve_roteiro(
 # ------------------------------------------------------------------ gravação
 def opcoes(ep: Episode, produto: dict | None) -> filme.Opcoes:
     o = ep.options or {}
+    r = ep.script or {}
     personagem = json.loads(st.get("personagem") or "{}")
-    if o.get("roupa") in ROUPAS and o["roupa"] != personagem.get("roupa3d", "terno"):
+    if o.get("roupa") in ROUPAS and o["roupa"] != personagem.get("roupa", "terno"):
         personagem = {
             "receita": com_roupa(personagem.get("receita") or RECEITA, o["roupa"]),
-            "roupa3d": o["roupa"],
+            "roupa": o["roupa"],
         }
     return filme.Opcoes(
         look=ep.look if ep.look in filme.VISUAIS else "papel",
         tamanho=o.get("tamanho") or st.get("video_size"),
         voz="nenhuma" if o.get("voz") == "nenhuma" else _voz(o.get("voz")),
         velocidade=float(o.get("velocidade") or st.get("voice_speed") or 1.05),
-        musica=o.get("musica") or (ep.script or {}).get("musica") or "codigo",
+        musica=o.get("musica") or r.get("musica") or "codigo",
         vol_musica=float(o.get("vol_musica") if o.get("vol_musica") is not None else 0.45),
         vol_sons=float(o.get("vol_sons") if o.get("vol_sons") is not None else 1.0),
         nucleos=2 if st.get("render_cores") == "2" else 1,
@@ -141,6 +168,10 @@ def opcoes(ep: Episode, produto: dict | None) -> filme.Opcoes:
         perfil=st.get("channel_handle"),
         legendas=o.get("legendas", True) is not False,
         extras=filme.animacao(o, {k: st.get(k) for k in filme.ANIMACAO}),
+        tema=ep.theme or r.get("tema") or "",
+        gancho=r.get("gancho") or "",
+        selo=r.get("selo") or "",
+        abertura=r.get("abertura") or "",
     )
 
 
@@ -217,12 +248,17 @@ def run(ctx: Ctx, work: Path, out_dir: Path) -> list[dict]:
     ctx.log(
         f"Vídeo de {feito['dur']:.0f} s desenhado em {feito.get('segundos', 0):.0f} s, com {feito.get('memoria', 0)} MB de memória"
     )
+    with session_scope() as s:
+        gasto = custos.do_episodio(s, eid)
+    ctx.log(
+        f"Gasto com IA neste vídeo até aqui: R$ {gasto['brl']:.2f}"
+        if gasto["usd"]
+        else "Este vídeo não gastou nada com IA"
+    )
     r = ep.script
     legenda = r.get("legenda") or ep.title
     if produto:
         legenda = f"{legenda}\n{produto['nome']}: link na bio."
-    with session_scope() as s:
-        gasto = custos.gasto_do_trabalho(s, ctx.job_id)
     return [
         {
             "file": feito["video"],
@@ -237,8 +273,8 @@ def run(ctx: Ctx, work: Path, out_dir: Path) -> list[dict]:
                 "tema": ep.theme,
                 "capa": str(Path(feito["capa"]).relative_to(config.media_dir)),
                 "capa_ms": feito["capa_ms"],
+                "abertura": ((feito.get("plano") or {}).get("abertura") or {}).get("nome", ""),
                 "produto_id": produto["id"] if produto else None,
-                "custo_brl": round(custos.reais(gasto), 2),
                 # selo "gerado por IA" do TikTok: voz sintética ou cenas de IA
                 "ia": op.look == "ia" or len(minhas) < len(cenas),
             },
@@ -291,7 +327,7 @@ def _cenas_ia(ctx: Ctx, ep: Episode, op: filme.Opcoes, work: Path, video: dict, 
     o = ep.options or {}
     chave = st.get("openrouter_api_key")
     if not chave:
-        raise CanalErro("O visual 3D com IA precisa da chave do OpenRouter (Configurações).")
+        raise CanalErro("O visual Arte com IA precisa da chave do OpenRouter (Configurações).")
     modo = o.get("ia_modo") if o.get("ia_modo") in custos.MODOS_IA else "cenario"
     modelo_img = o.get("modelo_imagem") or st.get("image_model")
     modelo_vid = o.get("modelo_video") or st.get("video_model")
@@ -319,7 +355,8 @@ def _cenas_ia(ctx: Ctx, ep: Episode, op: filme.Opcoes, work: Path, video: dict, 
         resolucao=resolucao,
         guarda=config.data_dir / "ia" / f"ep_{ep.id}",
         pasta=work,
-        roupa=(op.personagem or {}).get("roupa3d") or "terno",
+        personagem=op.personagem or {"receita": RECEITA},
+        arte=o.get("arte") or st.get("arte"),
         gasto=gasto,
         andou=ctx.report,
         log=ctx.log,
@@ -345,8 +382,9 @@ def terminou(episode_id: int, video_ids: list[int]) -> None:
         agora = datetime.now(timezone.utc)
         if ep.scheduled_for and _utc(ep.scheduled_for) > agora:
             return  # o piloto posta na hora marcada
-        if o.get("postar") or ep.scheduled_for:
-            posta(s, ep)
+        liga = not publicador.pronto_para(publicador.caminho(o.get("publicar", "")))
+        if ep.scheduled_for or (o.get("postar", publicador.todo_video()) and liga):
+            posta(s, ep)  # sem conta conectada o vídeo só fica pronto: o painel mostra o que falta ligar
 
 
 def posta(s, ep: Episode) -> bool:
@@ -355,12 +393,13 @@ def posta(s, ep: Episode) -> bool:
     if v is None:
         ep.status, ep.error = "erro", "O vídeo não existe mais."
         return False
-    escolha = publicador.caminho((ep.options or {}).get("publicar", ""))
+    o = ep.options or {}
+    escolha = publicador.caminho(o.get("publicar", ""))
     falta = publicador.pronto_para(escolha)
     if falta:
         ep.error = falta
         return False
-    job = publicador.enfileira(s, v, escolha, ep.id)
+    job = publicador.enfileira(s, v, escolha, ep.id, o.get("post_raiz"))
     if job is None:
         return False
     ep.status, ep.error = "postando", ""

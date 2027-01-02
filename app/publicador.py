@@ -1,5 +1,6 @@
 """Leva o vídeo pronto até o TikTok, pelo caminho que você escolheu em Configurações.
 
+- auto: o melhor que já estiver conectado (Upload-Post; se não houver, rascunho);
 - rascunho: API oficial, o vídeo chega no app do TikTok e você toca em publicar;
 - direto: API oficial, posta sozinho (público só depois que o TikTok audita o seu app);
 - upload_post: serviço de terceiros (pago), posta sozinho em público;
@@ -9,6 +10,7 @@
 from __future__ import annotations
 
 import time
+from datetime import timedelta
 from pathlib import Path
 
 import httpx
@@ -18,17 +20,47 @@ from . import settings_store as st
 from .db import Job, Video
 
 UPLOAD_POST = "https://api.upload-post.com/api"
-CAMINHOS = ("rascunho", "direto", "upload_post", "nao")
+CAMINHOS = ("auto", "upload_post", "rascunho", "direto", "nao")
 MODO_API = {"rascunho": "inbox", "direto": "direct", "upload_post": "upload_post"}
+# minutos até tentar de novo sozinho, conforme o motivo (o resto é erro que só você resolve)
+ESPERA = {
+    "rate_limit_exceeded": 5,
+    "internal_error": 10,
+    "spam_risk_too_many_pending_share": 180,
+    "reached_active_user_cap": 720,
+    "spam_risk_too_many_posts": 1440,
+}
+TENTATIVAS = (5, 20, 60)  # queda de rede: minutos entre uma tentativa e outra
 
 
 class PublicaErro(RuntimeError):
-    pass
+    def __init__(self, msg: str, passageiro: bool = False):
+        super().__init__(msg)
+        self.passageiro = passageiro
 
 
 def caminho(escolha: str = "") -> str:
-    escolha = escolha or st.get("publisher") or "rascunho"
-    return escolha if escolha in CAMINHOS else "rascunho"
+    """O caminho de verdade para esta escolha."""
+    escolha = escolha or st.get("publisher") or "auto"
+    if escolha != "auto" and escolha in CAMINHOS:
+        return escolha
+    return "rascunho" if pronto_para("upload_post") else "upload_post"
+
+
+def todo_video() -> bool:
+    """Vídeo que fica pronto segue sozinho para o TikTok?"""
+    return st.get("auto_post") != "nao"
+
+
+def tenta_em(exc: BaseException, tentativa: int) -> timedelta | None:
+    """Quanto esperar para tentar este post outra vez. None quando não adianta insistir."""
+    if tentativa >= len(TENTATIVAS):
+        return None
+    if minutos := ESPERA.get(getattr(exc, "code", "")):
+        return timedelta(minutes=minutos)
+    if isinstance(exc, httpx.HTTPError) or getattr(exc, "passageiro", False) or "HTTP 5" in str(exc):
+        return timedelta(minutes=TENTATIVAS[tentativa])
+    return None
 
 
 def pronto_para(escolha: str) -> str:
@@ -48,8 +80,10 @@ def texto_do_post(v: Video) -> str:
     return "\n\n".join(x for x in (v.caption or v.title, v.hashtags) if x).strip()
 
 
-def enfileira(s: Session, v: Video, escolha: str = "", episode_id: int | None = None) -> Job | None:
-    """Cria o trabalho de postagem. None quando a escolha é não postar."""
+def enfileira(
+    s: Session, v: Video, escolha: str = "", episode_id: int | None = None, raiz: int | None = None
+) -> Job | None:
+    """Cria o trabalho de postagem. None quando a escolha é não postar. `raiz`: o primeiro trabalho deste mesmo post."""
     escolha = caminho(escolha)
     if escolha == "nao":
         return None
@@ -66,6 +100,7 @@ def enfileira(s: Session, v: Video, escolha: str = "", episode_id: int | None = 
             else st.get("tiktok_default_privacy", s),
             # divulgar um produto seu precisa do selo "Conteúdo promocional"
             "brand_organic": bool(meta.get("produto_id")),
+            **({"raiz": raiz} if raiz else {}),
         },
     )
     s.add(job)
@@ -85,7 +120,7 @@ def _erro(r: httpx.Response, o_que: str) -> None:
         msg = r.text[:300]
     if r.status_code in (401, 403):
         msg = f"a chave foi recusada ({msg}). Confira a chave e o plano no site do Upload-Post"
-    raise PublicaErro(f"{o_que}: {msg}")
+    raise PublicaErro(f"{o_que}: {msg}", passageiro=r.status_code >= 500 or r.status_code == 429)
 
 
 def upload_post(
@@ -135,7 +170,7 @@ def upload_post(
         _erro(r, "Upload-Post")
         corpo = r.json()
     except httpx.HTTPError as exc:
-        raise PublicaErro(f"Upload-Post: sem resposta ({exc.__class__.__name__}).") from exc
+        raise PublicaErro(f"Upload-Post: sem resposta ({exc.__class__.__name__}).", passageiro=True) from exc
     finally:
         if client is None:
             c.close()

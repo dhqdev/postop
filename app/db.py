@@ -7,7 +7,19 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    create_engine,
+    inspect,
+    text,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from .config import config
@@ -100,7 +112,9 @@ class Idea(Base):
     angle: Mapped[str] = mapped_column(Text, default="")
     reference: Mapped[str] = mapped_column(String(80), default="")
     status: Mapped[str] = mapped_column(String(20), default="nova", index=True)  # nova|usada
-    source: Mapped[str] = mapped_column(String(20), default="manual")  # manual|ia
+    source: Mapped[str] = mapped_column(String(20), default="manual")  # manual|ia|radar
+    # radar: {fato, gancho, url, fonte, data, calor}
+    extra: Mapped[dict | None] = mapped_column(JSON, default=dict, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -174,11 +188,28 @@ def init_db(retries: int = 60) -> None:
             with engine.connect() as conn:
                 conn.execute(text("SELECT 1"))
             Base.metadata.create_all(engine)
+            _completa_colunas()
             return
         except Exception as exc:  # pragma: no cover - depende do ambiente
             last = exc
             time.sleep(2)
     raise RuntimeError(f"Banco de dados indisponível: {last}")
+
+
+def _completa_colunas() -> None:
+    """Coluna nova em tabela que já existe: o create_all não cria, então entra aqui (sempre opcional, sem mexer no resto)."""
+    for tabela in Base.metadata.sorted_tables:
+        tem = {c["name"] for c in inspect(engine).get_columns(tabela.name)}
+        for c in tabela.columns:
+            if c.name in tem:
+                continue
+            tipo = c.type.compile(dialect=engine.dialect)
+            try:
+                with engine.begin() as conn:
+                    conn.execute(text(f'ALTER TABLE {tabela.name} ADD COLUMN "{c.name}" {tipo}'))
+            except Exception:  # o painel e o worker sobem juntos: o outro pode ter criado primeiro
+                if c.name not in {x["name"] for x in inspect(engine).get_columns(tabela.name)}:
+                    raise
 
 
 @contextmanager

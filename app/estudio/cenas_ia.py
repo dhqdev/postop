@@ -1,6 +1,6 @@
-"""Visual "3D com IA": cria uma imagem (ou um vídeo curto) por cena no OpenRouter e entrega para o desenho.
+"""Visual "Arte com IA": cria uma ilustração (ou um vídeo curto) por cena no OpenRouter e entrega para o desenho.
 
-- cenario: a IA faz só o lugar; o seu personagem 3D, os objetos e os textos entram por cima (o mais barato e estável);
+- cenario: a IA pinta só o lugar; o seu boneco, os objetos e os textos entram por cima (o mais barato e estável);
 - cena: a IA desenha a cena inteira, com o seu personagem como referência; você apresenta a abertura e o fim;
 - video: como "cena", e cada cena do meio ganha movimento feito por IA.
 
@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -20,9 +19,10 @@ from PIL import Image, ImageOps
 
 from ..custos import segundos_cobrados
 from ..media import ffmpeg
-from .roteirista import descreve_cenas
+from . import filme
+from .roteirista import ARTE_PADRAO, ARTES, _em_cena, descreve_cenas
+from .roteiro import nomes
 
-PECAS = Path(__file__).resolve().parent.parent / "static" / "estudio" / "3d"
 QPS = 24  # quadros por segundo usados dos vídeos de IA
 PARALELO = 3  # pedidos ao mesmo tempo (quem trabalha é o servidor da IA, não a VM)
 
@@ -40,7 +40,8 @@ def prepara(
     resolucao: str,
     guarda: Path,
     pasta: Path,
-    roupa: str,
+    personagem: dict,
+    arte: str,
     gasto: Callable[[str, str, float, float, str], None],
     andou: Callable[[int, str], None],
     log: Callable[[str], None],
@@ -49,14 +50,19 @@ def prepara(
     """Preenche video["cenas"][i] com imagem/quadros."""
     guarda.mkdir(parents=True, exist_ok=True)
     n = len(cenas)
+    arte = arte if arte in ARTES else ARTE_PADRAO
     com_gente = [modo != "cenario" and 0 < i < n - 1 for i in range(n)]
-    textos = _descricoes(conversa, cenas, com_gente, modo, guarda, andou)
+    textos = _descricoes(conversa, cenas, com_gente, modo, arte, guarda, andou)
+    fotos = _retratos([c for c, g in zip(cenas, com_gente, strict=True) if g], personagem, pasta)
     feitas: dict[int, Path] = {}
 
     def uma(i: int) -> tuple[int, Path]:
-        refs = _referencias(cenas[i].get("texto", ""), roupa, pasta) if com_gente[i] else []
+        quem = [q for q in _quem(cenas[i]) if q in fotos][:3] if com_gente[i] else []
+        refs = [fotos[q] for q in quem]
         prompt = textos[i]["imagem"]
-        nome = guarda / f"img_{_marca(modelo_imagem, prompt, [r.name for r in refs])}"
+        # quem mudou de roupa precisa de outra imagem; o resto é reaproveitado
+        boneco = personagem.get("receita", "") if "david" in quem else ""
+        nome = guarda / f"img_{_marca(modelo_imagem, prompt, quem, boneco)}"
         if pronta := next((p for p in guarda.glob(nome.name + ".*")), None):
             return i, pronta
         arq, usd = ia.imagem(modelo_imagem, prompt, nome, refs or None)
@@ -125,38 +131,31 @@ def _marca(*partes) -> str:
     return hashlib.sha1(json.dumps(partes, sort_keys=True).encode()).hexdigest()[:14]
 
 
-def _descricoes(conversa, cenas, com_gente, modo, guarda: Path, andou) -> list[dict]:
+def _descricoes(conversa, cenas, com_gente, modo, arte, guarda: Path, andou) -> list[dict]:
     """As descrições ficam guardadas junto com as imagens, para uma nova gravação reaproveitar tudo."""
-    arq = guarda / f"cenas_{_marca([[c.get('fundo'), c.get('texto')] for c in cenas], modo)}.json"
+    arq = guarda / f"cenas_{_marca([[c.get('fundo'), c.get('texto')] for c in cenas], modo, arte)}.json"
     if arq.is_file():
         return json.loads(arq.read_text("utf-8"))
     andou(22, "Descrevendo as cenas para a IA")
-    textos, _, _ = descreve_cenas(conversa, cenas, com_gente)
+    textos, _, _ = descreve_cenas(conversa, cenas, com_gente, arte)
     arq.write_text(json.dumps(textos, ensure_ascii=False), "utf-8")
     return textos
 
 
-def _referencias(texto: str, roupa: str, pasta: Path) -> list[Path]:
-    """As fotos dos personagens da cena (o seu e até dois do elenco), em fundo claro."""
-    nomes = re.findall(r"[=<>^_*~|%]([a-z_][a-z0-9_]*)", " ".join(re.findall(r"\[([^\]]*)\]", texto)))
-    fotos: list[Path] = []
-    if "david" in nomes:
-        for r in (roupa, "terno"):
-            p = PECAS / "david" / f"ref_{r}.jpg"
-            if p.is_file():
-                fotos.append(p)
-                break
-    for nome in dict.fromkeys(nomes):
-        p = PECAS / "elenco" / f"{nome}.parado.webp"
-        if nome != "david" and p.is_file() and len(fotos) < 3:
-            saida = pasta / f"ref_{nome}.jpg"
-            if not saida.is_file():
-                im = Image.open(p).convert("RGBA")
-                tela = Image.new("RGBA", (max(im.width, im.height) + 80,) * 2, "#EDEBF7")
-                tela.alpha_composite(im, ((tela.width - im.width) // 2, tela.height - im.height - 40))
-                tela.convert("RGB").save(saida, quality=90)
-            fotos.append(saida)
-    return fotos
+def _quem(cena: dict) -> list[str]:
+    """Quem aparece na cena, com você primeiro."""
+    gente = set(nomes("gente"))
+    return sorted((n for n in _em_cena(cena.get("texto", "")) if n in gente), key=lambda n: n != "david")
+
+
+def _retratos(cenas: list[dict], personagem: dict, pasta: Path) -> dict[str, Path]:
+    """Uma foto de cada pessoa (você e o elenco) em fundo liso, para a IA desenhar sempre as mesmas."""
+    elenco = list(dict.fromkeys(q for c in cenas for q in _quem(c)))[:16]
+    if not elenco:
+        return {}
+    pedido = {"look": "ia", "largura": 720, "personagem": personagem, "cenas": [], "nomes": elenco}
+    feitos = filme.chama("retratos", pedido, pasta, str(pasta)).get("feitos") or {}
+    return {k: Path(v) for k, v in feitos.items()}
 
 
 def _enquadra(arq: Path, saida: Path, largura: int) -> Path:

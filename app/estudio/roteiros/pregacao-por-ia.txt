@@ -1,0 +1,20 @@
+titulo: A IA pode escrever a pregação?
+tema: polemica
+musica: profundo
+gancho: Um *robô* pregou na igreja
+selo: Polêmica
+legenda: Na Alemanha, mais de 300 pessoas viram um culto quase todo feito por inteligência artificial. Ajuda ou atalho? Comenta o que você acha. 🤖📖
+hashtags: #pregacao #inteligenciaartificial #igreja #fe #codigodafe
+# igreja_hoje
+[=robo@70x1.2.microfone; =david@26x1.25.susto; titulo:UM *ROBÔ* PREGOU NA IGREJA] Mais de trezentas pessoas no culto. O telão acende, e quem prega é um *robô*. Isso aconteceu mesmo.
+# igreja | Alemanha, 2023
+[=mascote_ia@21x1.15.explica; =igreja_povo@70x.82; b:ORAÇÃO, MÚSICA E SERMÃO FEITOS POR IA] Foi na Alemanha, em dois mil e vinte e três. Teve gente que riu. Teve gente que nem quis orar junto. [igreja_povo.duvida; ~interroga@82,36]
+# escritorio
+[=pastor@26x1.15.pensa; =notebook@74x1.2; versus:A FAVOR / é como um livro / poupa tempo|CONTRA / não conhece ninguém / não ora por você] Quem é a favor diz: é só uma ferramenta, igual a um *livro*. Quem é contra responde: ela nunca visitou um doente.
+# biblioteca | 1 Coríntios 2
+[=paulo@50x1.3.escreve; verso:@1Co 2:4|demonstração do Espírito] E Paulo? Ele avisou que a força da pregação não vinha das palavras *bonitas*.
+# quarto_dev
+[=pastor@50x1.35.digita; codigo:sermao.py|pesquisa = livros + ia / oração = joelho_no_chão / exemplo = a_minha_vida] Então a pesquisa pode ter ajuda da máquina. Mas a oração vem do *joelho*, e o exemplo vem da vida. [pastor.ora]
+# estudio
+[=david@50x1.5.explica; frase:A IA arruma a frase. Deus arruma o pregador.; *biblia_aberta@84x.9] A máquina arruma a frase. Quem arruma o *pregador* é Deus.
+[david.aponta; siga:@] Você ficaria nesse culto? Comenta sim ou não, e segue o Código da Fé.

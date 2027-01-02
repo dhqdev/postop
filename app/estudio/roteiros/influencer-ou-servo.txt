@@ -1,0 +1,20 @@
+titulo: Ministério ou vitrine?
+tema: polemica
+musica: emocao
+gancho: Você quer servir ou *aparecer*?
+legenda: A pergunta vale para mim também, que estou aqui gravando vídeo. João Batista já tinha a resposta. 🎥🙏
+hashtags: #influencercristao #humildade #joaobatista #fe #codigodafe
+# palco_show
+[=influencer@70x1.2.festa; =david@27x1.25.duvida; =ringlight@90x.9; titulo:VOCÊ QUER *SERVIR* OU APARECER?] Luz, câmera, oração! Hoje dá para ficar *famoso* falando de Jesus. E essa pergunta vale para mim.
+# rede
+[=mascote_celular@50x1.25.festa; *curtir@20,40; *coracao@80,38; barra:Vontade de ver os likes|97; fx coracoes] O coração gosta de *curtida*. Cada número que sobe dá uma alegria. E cada número que cai dá uma tristeza.
+# rio | João 1
+[=joao_batista@30x1.25.fala; =multidao@74x.95; b:O HOMEM MAIS SEGUIDO DA REGIÃO] João Batista tinha *multidão*. Todo mundo ia atrás dele no deserto. Até que Jesus chegou.
+# rio | João 3:30
+[=joao_batista@27x1.15.apontae; =jesus@73x1.2.anda; verso:@Jo 3:30|diminua] Os amigos reclamaram: estão todos indo para *ele*! E olha a resposta.
+# estudio
+[=david@50x1.4.conta3; lista:EU ORO QUANDO NÃO TEM CÂMERA?/FICO FELIZ QUANDO O OUTRO CRESCE?/SE NINGUÉM CURTIR, EU CONTINUO?] Três perguntas para quem posta. Eu oro quando não tem *câmera*? [item+] Fico feliz quando o outro cresce? [item+] Se ninguém curtir, eu continuo? [item+]
+# campo
+[=david@36x1.25.ora; =mascote_lampada@74x1.1+alegre; frase:A lâmpada não fala de si mesma. Ela ilumina.] A *lâmpada* não fala de si mesma. Ela só ilumina a sala.
+# estudio
+[=david@50x1.5.aponta; siga:@] Qual das três doeu mais? Em mim, foi a *segunda*. Segue o Código da Fé.

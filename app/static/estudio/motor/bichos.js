@@ -1,6 +1,6 @@
 /* ANIMAIS. Chão em y=0, corpo olhando para a direita, cabeça de frente com carinha viva. */
 (() => {
-  const { COISA, tom, cor, cara, recorte } = Papel, s = Math.sin, c = Math.cos, abs = Math.abs, max = Math.max, ST = '#231712';
+  const { COISA, tom, cor, cara, recorte } = Papel, s = Math.sin, c = Math.cos, abs = Math.abs, max = Math.max, ST = '#231713';
   const perna = (x, y, w, h, k, f, pe) => ({ p: [x, y], cx: [x - w, y - w, x + w, y + h + 5], d: G => { G.r(x - w / 2, y - w * .3, w, h + w * .3, w * .42, k); if (pe) G.r(x - w / 2 - .5, y + h - 7, w + 1.5, 7.5, 3, pe); }, m: (T, q) => ({ r: q.anda ? s(q.fase * 1.15 + f) * .52 * q.anda : q.pose === 'corre' ? s(T * 15 + f) * .6 : 0 }) });
   const rabo = (x, y, d, k, esp, v = 3, a = .3) => ({ p: [x, y], cx: [x - 70, y - 70, x + 40, y + 60], d: G => G.l(d, k, esp), m: (T, q) => ({ r: s(T * v) * a * (q.pose === 'festa' ? 2 : 1) }) });
   const cab = (x, y, cx, d, vivo, giro = .06) => ({ p: [x, y], cx, d, vivo, m: (T, q) => ({ r: s(T * 1.5) * giro + (q.pose === 'come' ? .5 + abs(s(T * 5)) * .12 : 0) + (q.anda ? s(q.fase * 2) * .05 : 0), y: q.pose === 'come' ? 14 : 0 }) });

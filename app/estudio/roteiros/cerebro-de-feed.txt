@@ -1,0 +1,20 @@
+titulo: Seu cérebro virou um feed?
+tema: atual
+musica: lofi
+gancho: Seu cérebro virou um *feed*?
+legenda: "Brain rot", cérebro podre, foi a expressão do ano de 2024 no dicionário de Oxford. Romanos 12 já tinha o remédio. 🧠📵
+hashtags: #brainrot #vidadigital #romanos12 #foco #codigodafe
+# quarto_dev
+[=jovem@71x1.2.celular+cansado; =david@27x1.25.aponta; *gato@50x1; titulo:SEU CÉREBRO VIROU UM *FEED*?] Você pega o celular para ver a *hora*. Quarenta minutos depois, sabe tudo sobre um gato que dança. E não sabe que horas são.
+# biblioteca | 2024
+[=professora@28x1.15.explica; =livro@74x1.4; busca:brain rot significado|cérebro podre / expressão do ano em 2024 / causa: conteúdo vazio demais] Isso até ganhou nome: brain rot, cérebro *podre*. Foi a expressão do ano no dicionário de Oxford.
+# rede
+[=mascote_celular@50x1.3.come; =mel@21x1.3; ~abelha@80,40; barra:Fome de mais um vídeo|99] É como jantar só *mel*. É docinho, mas não alimenta, e no fim dá enjoo.
+# manha | Romanos 12:2
+[=paulo@50x1.25.escreve; verso:@Rm 12:2|renovação da sua mente] E Paulo deu o remédio: não é esvaziar a cabeça. É *renovar* a mente.
+# estudio
+[=david@50x1.5.conta3; lista:PRIMEIRA HORA SEM TELA/DEZ PÁGINAS DE UM LIVRO/UM VÍDEO ATÉ O FIM, E PARE] Vamos treinar. Primeira hora do dia sem *tela*. [item+] Dez páginas de um livro. [item+] E um vídeo até o fim. Tipo este! [item+]
+# parque
+[=david@29x1.2.anda; =cachorro@58x1; =mascote_celular@82x.95.dorme; frase:Mente cheia não é mente alimentada.] Mente cheia não é mente *alimentada*.
+# estudio
+[=david@50x1.5.joinha; siga:@] Chegou até aqui? Seu cérebro está *vivo*! Comenta: eu terminei. E segue o Código da Fé.

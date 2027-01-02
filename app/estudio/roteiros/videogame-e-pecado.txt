@@ -1,0 +1,19 @@
+titulo: Videogame é pecado?
+tema: polemica
+musica: codigo
+legenda: Não é só sim ou não. São três perguntas para fazer antes de apertar o start. 🎮✝️
+hashtags: #videogame #gamercristao #juventude #fe #codigodafe
+# quarto_dev
+[=gamer@70x1.25.festa:controle; =david@27x1.25.duvida; titulo:VIDEOGAME É *PECADO*?] Três da manhã. Só mais uma *partida*! Mas afinal, videogame é pecado?
+# sala
+[=vovo@27x1.15.nega; =menino_tec@73x1.15.celular; versus:É PECADO / vicia / tem violência|NÃO É / é só um jogo / faço amigos] Um lado diz: vicia e tem *violência*. O outro diz: é só um jogo, e eu jogo com meus amigos.
+# biblioteca
+[=mascote_biblia@50x1.25.pensa; *lupa@80,46; busca:videogame na Bíblia|nenhum resultado / tente: domínio próprio / tente: tempo / tente: coração] Na Bíblia não tem a palavra videogame. Mas tem um *princípio* que serve certinho.
+# estudio | 1 Coríntios 6:12
+[=paulo@50x1.3.explica; verso:@1Co 6:12|não me deixarei dominar] Paulo escreveu: tudo me é permitido, mas eu não vou deixar nada *mandar* em mim.
+# quarto_dev
+[=gamer@28x1.15.pensa; =mascote_controle@73x1.1.acena; lista:QUEM PAUSA QUEM?/O QUE ELE ME ENSINA A GOSTAR?/QUEM ESTÁ ME ESPERANDO?] Então faz três perguntas. Quem pausa *quem*? [item+] O que esse jogo me ensina a gostar? [item+] E quem está me esperando lá na sala? [item+]
+# sala
+[=papai@29x1.15.festa:controle; =menino_hoje@70x1.15.festa:controle; frase:Jogo bom termina com abraço.; fx confete] Jogo bom é o que você consegue *desligar*. E fica melhor ainda quando a família joga junto.
+# estudio
+[=david@50x1.5.joinha; siga:@] Qual jogo você mais gosta? Conta aqui, *pausa* um pouquinho, e segue o Código da Fé.

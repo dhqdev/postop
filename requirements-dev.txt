@@ -2,8 +2,7 @@
 pytest>=8
 ruff>=0.6
 
-# Só para os geradores antigos (cortes do YouTube, 2D e 3D antigos), que ficaram no código mas
-# fora do painel e da imagem Docker.
+# Só para o gerador antigo de cortes do YouTube, que ficou no código mas fora do painel e da imagem Docker.
 yt-dlp[default]>=2025.10.22
 faster-whisper>=1.1
 opencv-python-headless>=4.10

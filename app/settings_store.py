@@ -66,6 +66,15 @@ FIELDS: tuple[Field, ...] = (
         help="Crie em https://openrouter.ai/keys. Fica criptografada no banco.",
     ),
     Field(
+        "openrouter_gestao_key",
+        "Chave de gestão (só para ver o saldo)",
+        secret=True,
+        group="openrouter",
+        kind="password",
+        help="Opcional. O OpenRouter só mostra o saldo da conta para uma chave de gestão (Settings > Management Keys). "
+        "Ela não gasta nada; o painel usa apenas para ler o saldo.",
+    ),
+    Field(
         "text_model",
         "Modelo de texto (roteiros e ideias)",
         "google/gemini-2.5-flash-lite",
@@ -81,17 +90,26 @@ FIELDS: tuple[Field, ...] = (
     ),
     Field(
         "image_model",
-        "Modelo de imagem (só no visual 3D com IA)",
+        "Modelo de imagem (visual Arte com IA)",
         "bytedance-seed/seedream-4.5",
         group="openrouter",
         help="Os preços de cada um estão na aba Custos.",
     ),
     Field(
         "video_model",
-        "Modelo de vídeo (só no 3D com IA em vídeo)",
+        "Modelo de vídeo (Arte com IA em movimento)",
         "google/veo-3.1-lite",
         group="openrouter",
         help="Cobrado por segundo. A narração e a trilha são sempre do sistema, sem custo.",
+    ),
+    Field(
+        "arte",
+        "Estilo da arte com IA",
+        "livro",
+        group="openrouter",
+        kind="select",
+        options=("livro", "recorte", "anime", "oleo", "retro", "vetor"),
+        help="Como a IA pinta as cenas. Dá para trocar em cada vídeo.",
     ),
     # --- Custos ---
     Field(
@@ -101,6 +119,21 @@ FIELDS: tuple[Field, ...] = (
         group="custos",
         kind="number",
         help="Quando o mês chega nesse valor, nada mais é gerado com IA. 0 = sem teto.",
+    ),
+    Field(
+        "credito_usd",
+        "Créditos que você comprou (US$)",
+        "0",
+        group="custos",
+        kind="number",
+        help="Opcional. Sem a chave de gestão, o saldo é calculado: isto menos o que a sua chave já gastou.",
+    ),
+    Field(
+        "saldo_minimo_brl",
+        "Avisar quando o saldo ficar abaixo de (R$)",
+        "5",
+        group="custos",
+        kind="number",
     ),
     Field("usd_brl", "Cotação do dólar (R$)", "5.73", group="custos", kind="number"),
     Field(
@@ -122,13 +155,47 @@ FIELDS: tuple[Field, ...] = (
         help="cheio = 1080x1920. leve = 720x1280, grava em cerca de metade do tempo.",
     ),
     Field(
+        "abertura",
+        "Abertura dos vídeos",
+        "variadas",
+        group="gravacao",
+        kind="select",
+        options=(
+            "variadas",
+            "impacto",
+            "explosao",
+            "tunel",
+            "plantao",
+            "notificacoes",
+            "dossie",
+            "busca",
+            "cortina",
+            "glitch",
+            "vidro",
+            "chuva",
+            "duelo",
+            "cartoes",
+            "nenhuma",
+        ),
+        help="Os dois primeiros segundos, feitos para segurar o dedo. Variada = muda a cada vídeo, conforme o tema.",
+    ),
+    Field(
+        "aderecos",
+        "Objetos pulando na tela",
+        "muitos",
+        group="gravacao",
+        kind="select",
+        options=("muitos", "nenhum"),
+        help="Muitos = cada coisa falada aparece como figurinha. Nenhum = só o que o roteiro manda.",
+    ),
+    Field(
         "formato",
-        "Formato dos personagens (visual Papel)",
+        "Formato dos personagens",
         "variado",
         group="gravacao",
         kind="select",
         options=("variado", "cabecao", "palito", "tesoura", "pixel", "sombra", "classico"),
-        help="O padrão dos vídeos novos. Dá para trocar em cada vídeo, vendo como fica.",
+        help="O padrão dos vídeos novos. Tesoura, pixel e sombra só existem no visual Papel.",
     ),
     Field(
         "passagens",
@@ -177,34 +244,34 @@ FIELDS: tuple[Field, ...] = (
     Field(
         "publisher",
         "Como publicar",
-        "rascunho",
+        "auto",
         group="tiktok",
         kind="select",
-        options=("rascunho", "direto", "upload_post", "nao"),
-        help="rascunho = chega no app do TikTok e você toca em publicar. direto = posta sozinho pela API oficial "
-        "(o TikTok só libera posts públicos para apps auditados). upload_post = posta sozinho pelo serviço pago "
-        "Upload-Post. nao = só guarda o vídeo aqui.",
+        options=("auto", "upload_post", "rascunho", "direto", "nao"),
+        help="auto = usa o melhor caminho que você já conectou. upload_post = posta sozinho e em público, pelo serviço "
+        "pago Upload-Post. rascunho = chega no app do TikTok e você toca em publicar. direto = posta sozinho pela API "
+        "oficial (o TikTok só libera posts públicos para apps auditados). nao = só guarda o vídeo aqui.",
+    ),
+    Field(
+        "auto_post",
+        "Postar todo vídeo sozinho",
+        "sim",
+        group="tiktok",
+        kind="select",
+        options=("sim", "nao"),
+        help="sim = vídeo que fica pronto já segue para o TikTok. Em cada vídeo dá para marcar um horário ou só guardar.",
     ),
     Field("tiktok_client_key", "TikTok Client Key", group="tiktok"),
     Field("tiktok_client_secret", "TikTok Client Secret", secret=True, group="tiktok", kind="password"),
     Field(
-        "tiktok_default_mode",
-        "Modo de envio padrão",
-        "inbox",
-        group="tiktok",
-        kind="select",
-        options=("direct", "inbox"),
-        help="Usado ao postar pela lista de vídeos. direct = publica direto; inbox = vai para os rascunhos do app.",
-    ),
-    Field(
         "tiktok_default_privacy",
-        "Privacidade padrão",
+        "Quem vê o post direto",
         "SELF_ONLY",
         group="tiktok",
         kind="select",
         options=("SELF_ONLY", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "PUBLIC_TO_EVERYONE"),
-        help="Usada nos posts automáticos. Enquanto o app não for aprovado pelo TikTok, só SELF_ONLY funciona "
-        "(e a conta do TikTok precisa estar privada).",
+        help="Só vale para o caminho 'direto'. Enquanto o app não for aprovado pelo TikTok, só SELF_ONLY funciona "
+        "(e a conta do TikTok precisa estar privada). Pelo Upload-Post o vídeo sai sempre público.",
     ),
     Field(
         "upload_post_key",
@@ -234,7 +301,16 @@ TIKTOK_KEYS = INTERNAL_SECRET_KEYS | {
     "tiktok_username",
 }
 # Guardados em JSON pelas abas Piloto, Personagem, Temas e Custos
-INTERNAL_KEYS = TIKTOK_KEYS | {"piloto", "personagem", "temas_off", "precos", "ritmo"}
+INTERNAL_KEYS = TIKTOK_KEYS | {
+    "piloto",
+    "personagem",
+    "temas_off",
+    "precos",
+    "ritmo",
+    "saldo",
+    "radar",
+    "migrado",
+}
 
 FIELD_MAP = {f.key: f for f in FIELDS}
 

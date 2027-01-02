@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import logging
-import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -166,18 +165,6 @@ def ass_title_line(text: str, start: float, end: float) -> str:
     return f"Dialogue: 1,{_ass_time(start)},{_ass_time(end)},Title,,0,0,0,,{{\\fad(200,200)}}{_escape(text.strip())}\n"
 
 
-def build_scene_ass(scenes: list[tuple[float, float, str]]) -> str:
-    """Legendas fixas por cena (modo prompt/3D)."""
-    out = [ass_header(font_size=74, margin_v=380, wrap=0)]
-    for start, end, text in scenes:
-        if text.strip():
-            out.append(
-                f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Main,,0,0,0,,"
-                f"{{\\fad(200,200)}}{_escape(text.strip())}\n"
-            )
-    return "".join(out)
-
-
 def _filter_path(p: Path) -> str:
     # escapar para uso dentro de filtros do ffmpeg
     return str(p).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
@@ -327,129 +314,4 @@ def render_clip(
         "+faststart",
         str(out),
     ]
-    ffmpeg(*args)
-
-
-# ------------------------------------------------------------ montagem
-def concat_xfade(clips: list[Path], out: Path, fade: float = 0.5) -> float:
-    """Junta clipes com transição suave. Retorna a duração final."""
-    if not clips:
-        raise MediaError("Nenhum clipe para juntar")
-    if len(clips) == 1:
-        shutil.copy(clips[0], out)
-        return duration_of(out)
-    durations = [duration_of(c) for c in clips]
-    inputs: list[str] = []
-    for c in clips:
-        inputs += ["-i", str(c)]
-    parts = []
-    prev = "[0:v]"
-    offset = 0.0
-    for i in range(1, len(clips)):
-        offset += durations[i - 1] - fade
-        label = f"[x{i}]"
-        parts.append(f"{prev}[{i}:v]xfade=transition=fade:duration={fade}:offset={offset:.3f}{label}")
-        prev = label
-    ffmpeg(
-        *inputs,
-        "-filter_complex",
-        ";".join(parts),
-        "-map",
-        prev,
-        "-c:v",
-        "libx264",
-        "-preset",
-        "veryfast",
-        "-crf",
-        "20",
-        "-pix_fmt",
-        "yuv420p",
-        str(out),
-    )
-    return sum(durations) - fade * (len(clips) - 1)
-
-
-def concat_cuts(clips: list[Path], out: Path) -> float:
-    """Junta clipes com corte seco (sem recodificar: todos saem do mesmo motor). Retorna a duração."""
-    if not clips:
-        raise MediaError("Nenhum clipe para juntar")
-    if len(clips) == 1:
-        shutil.copy(clips[0], out)
-        return duration_of(out)
-    lst = out.with_suffix(".txt")
-    lst.write_text("".join(f"file '{Path(c).resolve().as_posix()}'\n" for c in clips), encoding="utf-8")
-    try:
-        ffmpeg(
-            "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(out)
-        )
-    finally:
-        lst.unlink(missing_ok=True)
-    return duration_of(out)
-
-
-def finalize(
-    video: Path,
-    out: Path,
-    ass: Path | None,
-    music: Path | None = None,
-    audio: Path | None = None,
-    copy_video: bool = False,
-) -> None:
-    """Queima legendas e adiciona a trilha ao vídeo final.
-
-    `audio` é uma trilha já mixada (narração/efeitos/música); `music` toca em loop; sem nenhum dos
-    dois vai uma trilha silenciosa. `copy_video` (sem legenda para queimar) não recodifica o vídeo.
-    """
-    vf = "format=yuv420p"
-    if ass is not None:
-        vf = f"subtitles='{_filter_path(ass)}':fontsdir=/usr/share/fonts,format=yuv420p"
-    vcodec = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
-    vfilter = ["-vf", vf]
-    if copy_video and ass is None:
-        vcodec, vfilter = ["-c:v", "copy"], []
-    if audio is not None:
-        ffmpeg(
-            "-i", str(video), "-i", str(audio), *vfilter, "-map", "0:v", "-map", "1:a",
-            "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-shortest",
-            *vcodec, "-movflags", "+faststart", str(out),
-        )  # fmt: skip
-        return
-    args = ["-i", str(video)]
-    if music is not None:
-        args += ["-stream_loop", "-1", "-i", str(music)]
-    args += ["-vf", vf, "-map", "0:v"]
-    if music is not None:
-        args += [
-            "-map",
-            "1:a",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "160k",
-            "-shortest",
-            "-af",
-            "volume=0.6,afade=t=in:d=1",
-        ]
-    else:
-        # TikTok aceita sem áudio, mas alguns players preferem trilha silenciosa
-        args = [
-            "-i",
-            str(video),
-            "-f",
-            "lavfi",
-            "-i",
-            "anullsrc=r=44100:cl=stereo",
-            "-vf",
-            vf,
-            "-map",
-            "0:v",
-            "-map",
-            "1:a",
-            "-c:a",
-            "aac",
-            "-shortest",
-        ]
-    if copy_video and ass is None:
-        args = [a for a in args if a not in ("-vf", vf)]
-    args += [*vcodec, "-movflags", "+faststart", str(out)]
     ffmpeg(*args)

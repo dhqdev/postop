@@ -6,7 +6,7 @@ data
 tests
 docs
 deploy
-atelie3d
+ferramentas
 **/__pycache__
 **/*.pyc
 .pytest_cache
@@ -15,11 +15,5 @@ atelie3d
 # o npm instala dentro da imagem, para a arquitetura certa
 app/estudio/node_modules
 
-# geradores antigos: ficam no repositório, mas não vão para a imagem
-app/assets
-app/render2d
-app/render3d
-app/pipelines/anim2d.py
-app/pipelines/prompt3d.py
-app/pipelines/themes.py
+# o gerador antigo de cortes do YouTube: fica no repositório, mas não vai para a imagem
 app/pipelines/youtube_clips.py

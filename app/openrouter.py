@@ -1,10 +1,17 @@
-"""Cliente OpenRouter: só texto (chat). É a única IA do sistema: escolhe cortes e escreve roteiros."""
+"""Cliente OpenRouter: texto (roteiros e ideias), busca na web com fontes, saldo e uso da chave.
+
+Imagens e vídeos ficam em `ia.py`. Conferido na documentação (dez/2026):
+- POST /chat/completions -> usage.cost é tudo o que foi cobrado, já com as buscas feitas no servidor;
+- busca na web: ferramenta de servidor `openrouter:web_search`; as páginas lidas voltam em `annotations`;
+- GET /key     -> uso do dia, da semana e do mês desta chave, e o limite dela (funciona com qualquer chave);
+- GET /credits -> créditos comprados e gastos da conta (o OpenRouter só responde a uma chave de gestão).
+"""
 
 from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import httpx
 
@@ -13,7 +20,9 @@ HEADERS_EXTRA = {"HTTP-Referer": "https://github.com/dhqdev/postop", "X-Title": 
 
 
 class OpenRouterError(RuntimeError):
-    pass
+    def __init__(self, msg: str, status: int = 0):
+        super().__init__(msg)
+        self.status = status
 
 
 @dataclass
@@ -21,6 +30,16 @@ class ChatResult:
     content: str
     model: str
     cost: float = 0.0
+    fontes: list[dict] = field(default_factory=list)  # páginas que a busca leu: [{url, titulo}]
+
+
+# os erros que dependem de você, ditos de um jeito que dá para resolver
+EM_PORTUGUES = {
+    401: "a chave do OpenRouter foi recusada. Confira a chave em Configurações",
+    402: "acabou o saldo do OpenRouter ou o limite da chave. Coloque créditos em openrouter.ai/credits",
+    403: "o OpenRouter bloqueou este pedido",
+    429: "muitos pedidos em pouco tempo (ou o limite dos modelos grátis). Espere um pouco",
+}
 
 
 def _headers(api_key: str) -> dict[str, str]:
@@ -36,7 +55,10 @@ def _raise_for(resp: httpx.Response, what: str) -> None:
             msg = body.get("error", {}).get("message") or json.dumps(body)[:500]
         except Exception:
             msg = resp.text[:500]
-        raise OpenRouterError(f"{what}: HTTP {resp.status_code} - {msg}")
+        raise OpenRouterError(
+            f"{what}: {EM_PORTUGUES.get(resp.status_code) or f'HTTP {resp.status_code}'} ({msg})",
+            resp.status_code,
+        )
 
 
 def _cost(body: dict) -> float:
@@ -45,6 +67,20 @@ def _cost(body: dict) -> float:
         return float(usage.get("cost") or 0.0)
     except (TypeError, ValueError):
         return 0.0
+
+
+def _fontes(recado: dict) -> list[dict]:
+    """As páginas citadas na resposta: cada anotação traz os dados soltos ou dentro de `url_citation`."""
+    saida, vistas = [], set()
+    for a in recado.get("annotations") or []:
+        if not isinstance(a, dict) or a.get("type") != "url_citation":
+            continue
+        d = a.get("url_citation") if isinstance(a.get("url_citation"), dict) else a
+        url = str(d.get("url") or "")
+        if url.startswith(("http://", "https://")) and url not in vistas:
+            vistas.add(url)
+            saida.append({"url": url[:500], "titulo": str(d.get("title") or "")[:200]})
+    return saida
 
 
 def parse_json(text: str) -> dict | list:
@@ -76,6 +112,7 @@ class OpenRouter:
         json_mode: bool = False,
         temperature: float = 0.7,
         max_tokens: int = 4000,
+        extra: dict | None = None,
     ) -> ChatResult:
         payload: dict = {
             "model": model,
@@ -83,6 +120,7 @@ class OpenRouter:
             "temperature": temperature,
             "max_tokens": max_tokens,
             "usage": {"include": True},
+            **(extra or {}),
         }
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
@@ -98,10 +136,11 @@ class OpenRouter:
         if body.get("error"):
             raise OpenRouterError(f"Chat ({model}): {body['error']}")
         try:
-            content = body["choices"][0]["message"].get("content") or ""
+            recado = body["choices"][0]["message"]
+            content = recado.get("content") or ""
         except (KeyError, IndexError) as exc:
             raise OpenRouterError(f"Resposta inesperada do modelo {model}") from exc
-        return ChatResult(content=content, model=body.get("model", model), cost=_cost(body))
+        return ChatResult(content, body.get("model", model), _cost(body), _fontes(recado))
 
     def chat_json(
         self, models: list[str], system: str, user: str, max_tokens: int = 4000
@@ -136,10 +175,65 @@ class OpenRouter:
                     errors.append(f"{model}: JSON inválido ({exc})")
         raise OpenRouterError("Nenhum modelo de texto respondeu: " + " | ".join(errors)[-1500:])
 
+    def pesquisa_json(
+        self, models: list[str], system: str, user: str, max_tokens: int = 4000, resultados: int = 8
+    ) -> tuple[dict | list, list[dict], float, str]:
+        """Pergunta que exige busca na web. Devolve (json, páginas lidas, US$, modelo). Sem fonte nenhuma, é erro."""
+        jeitos = (
+            {
+                "tools": [
+                    {
+                        "type": "openrouter:web_search",
+                        "parameters": {
+                            "engine": "auto",
+                            "max_results": resultados,
+                            "max_total_results": resultados * 3,
+                        },
+                    }
+                ]
+            },
+            {
+                "plugins": [{"id": "web", "max_results": resultados}]
+            },  # o jeito antigo: pesquisa sempre, sem o modelo pedir
+        )
+        errors, total = [], 0.0
+        for model in dict.fromkeys(m for m in models if m and m != "openrouter/free"):
+            for extra in jeitos:
+                try:
+                    r = self.chat(
+                        model,
+                        [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                        temperature=0.4,
+                        max_tokens=max_tokens,
+                        extra=extra,
+                    )
+                except OpenRouterError as exc:
+                    errors.append(f"{model}: {exc}")
+                    if exc.status in (401, 402, 403, 429):
+                        break
+                    continue
+                total += r.cost
+                if not r.fontes:
+                    errors.append(f"{model}: respondeu sem pesquisar")
+                    continue
+                try:
+                    return parse_json(r.content), r.fontes, total, r.model
+                except (json.JSONDecodeError, ValueError) as exc:
+                    errors.append(f"{model}: JSON inválido ({exc})")
+        erro = OpenRouterError("A busca na web não funcionou: " + " | ".join(errors)[-1200:])
+        erro.gasto = total  # o que já foi cobrado antes de falhar também entra na conta
+        raise erro
+
     # -------------------------------------------------------------- utilitários
     def key_info(self) -> dict:
         resp = self.client.get(f"{BASE_URL}/key", headers=_headers(self.api_key))
         _raise_for(resp, "Chave")
+        return resp.json().get("data", {})
+
+    def credits(self) -> dict:
+        """{total_credits, total_usage} da conta, em dólar. Só funciona com uma chave de gestão."""
+        resp = self.client.get(f"{BASE_URL}/credits", headers=_headers(self.api_key))
+        _raise_for(resp, "Saldo")
         return resp.json().get("data", {})
 
     def list_models(self) -> list[dict]:

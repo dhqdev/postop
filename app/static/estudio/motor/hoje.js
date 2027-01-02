@@ -25,7 +25,7 @@ Object.assign(Papel.GRUPO, {
 });
 
 (() => {
-  const { COISA, FUNDO, tom, cor, chama, cara, pr, mola, lim, mix, sua, marca, CORACAO, W, H } = Papel, s = Math.sin, c = Math.cos, abs = Math.abs, max = Math.max, min = Math.min, PI = Math.PI, ST = '#231712', ESCURO = '#2F3447', CINZA = '#5A6072', TELA = '#263056', CORES = ['verm', 'ama', 'verde', 'azul', 'roxo', 'lar', 'turq', 'rosa'];
+  const { COISA, FUNDO, tom, cor, chama, cara, pr, mola, lim, mix, sua, marca, CORACAO, W, H } = Papel, s = Math.sin, c = Math.cos, abs = Math.abs, max = Math.max, min = Math.min, PI = Math.PI, ST = '#231713', ESCURO = '#2F3447', CINZA = '#5A6072', TELA = '#263056', CORES = ['verm', 'ama', 'verde', 'azul', 'roxo', 'lar', 'turq', 'rosa'];
   const O = (nome, cx, partes, op = {}) => { COISA[nome] = { cx, partes: typeof partes === 'function' ? [{ cx, d: partes }] : partes, ...op }; }, B = (n, cx, p, op) => O(n, cx, p, { bicho: true, ...op });
   const texto = (G, x, y, l, a, k = 'rgba(80,70,60,.4)') => l.forEach((w, i) => G.r(x, y + i * a, w, a * .46, a * .23, k));
   const codigo = (G, x, y, e = 1) => [[0, 26, '#FF8F86'], [30, 40, '#F4F1FF'], [10, 34, '#7FD0FF', 1], [50, 22, '#FFC46B', 1], [10, 52, '#BDE57F', 2], [0, 18, '#FF8F86', 3], [24, 44, '#F4F1FF', 3], [10, 30, '#7FD0FF', 4]].forEach(([a, w, k, l = 0]) => G.r(x + a * e, y + l * 10 * e, w * e, 5 * e, 2.5 * e, k));

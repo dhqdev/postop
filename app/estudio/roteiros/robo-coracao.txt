@@ -12,7 +12,7 @@ hashtags: #inteligenciaartificial #coracao #biblia #fe #codigodafe
 # montes | Ezequiel 36:26
 [=ezequiel@50x1.2.le; verso:@Ez 36:26|coração novo] Olha a promessa de Deus: também lhes darei um coração *novo*, e porei um espírito novo dentro de vocês.
 # oficina
-[=mascote_pedra@27x1.1.triste; b:SAI O DE PEDRA] Ele tira o coração de *pedra*, [limpa; -mascote_pedra; %mascote_coracao@62x1.25.alegre; b:ENTRA O DE CARNE; fx coracoes] e coloca um coração de carne. Um que sente, que chora, que perdoa.
+[=mascote_pedra@27x1.1.triste; b:SAI O DE PEDRA] Ele tira o coração de *pedra*, [limpa; -mascote_pedra; %mascote_coracao@62x1.25+alegre; b:ENTRA O DE CARNE; fx coracoes] e coloca um coração de carne. Um que sente, que chora, que perdoa.
 # estudio
 [=david@50x1.5.coracao; frase:Máquina aprende. Coração nasce de novo.] A máquina pode até aprender a *falar* de amor. Mas amar de verdade, isso Deus colocou em você.
 # estudio

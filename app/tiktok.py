@@ -414,11 +414,29 @@ def publish(
         publish_id, upload_url = data.get("publish_id"), data.get("upload_url")
         if not publish_id or not upload_url:
             raise TikTokError(f"Resposta inesperada do TikTok: {body}")
-        upload(upload_url, path, client)
+        try:
+            upload(upload_url, path, client)
+        except (TikTokError, httpx.HTTPError):
+            # a resposta pode ter se perdido com o vídeo já lá dentro: pergunta antes de chamar de falha
+            if not _chegou(publish_id, client):
+                raise
         return publish_id
     finally:
         if own:
             client.close()
+
+
+def _chegou(publish_id: str, client: httpx.Client) -> bool:
+    """O TikTok já tem o vídeo inteiro? Sem conseguir saber, avisa em vez de arriscar postar duas vezes."""
+    try:
+        situacao = publish_status(publish_id, client).get("status") or ""
+    except (TikTokError, httpx.HTTPError) as exc:
+        raise TikTokError(
+            "A conexão caiu no meio do envio e não deu para saber se o vídeo chegou. "
+            "Confira no app do TikTok antes de postar de novo.",
+            "sem_confirmacao",
+        ) from exc
+    return situacao not in ("", "PROCESSING_UPLOAD", "FAILED")
 
 
 def publish_status(publish_id: str, client: httpx.Client | None = None) -> dict:

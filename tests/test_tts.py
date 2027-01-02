@@ -1,6 +1,7 @@
 """Narração: download do modelo (simulado) e voz real (Kokoro, ~350 MB: só com POSTOP_TTS_TEST=1)."""
 
 import os
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -11,7 +12,7 @@ real_voice = pytest.mark.skipif(os.environ.get("POSTOP_TTS_TEST") != "1", reason
 @real_voice
 @pytest.mark.parametrize("voice", ["pf_dora", "pm_alex", "pm_santa"])
 def test_kokoro_speaks_portuguese(voice, tmp_path):
-    from app.render3d import sound as S
+    from app.estudio import voz
     from app.tts import Narrator
 
     narrator = Narrator(voice)
@@ -23,7 +24,7 @@ def test_kokoro_speaks_portuguese(voice, tmp_path):
     out = os.environ.get("POSTOP_TTS_SAMPLES")
     if out:  # guarda amostras para conferir (artefato do CI)
         os.makedirs(out, exist_ok=True)
-        S.write_wav(os.path.join(out, f"{voice}.wav"), S.resample(audio, sr))
+        voz.grava_wav(Path(out) / f"{voice}.wav", audio, sr)
 
 
 class _FakeStream:

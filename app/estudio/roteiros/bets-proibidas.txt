@@ -1,0 +1,20 @@
+titulo: Proibiram as bets. E agora?
+tema: atual
+musica: viola
+gancho: Proibiram as *bets*. E agora?
+legenda: Em setembro de 2026, uma medida provisória proibiu as apostas online no Brasil. Se o jogo virou peso, o SUS atende de graça, até por vídeo: app Meu SUS Digital ou ligue 136. 💛
+hashtags: #bets #apostas #dinheiro #fe #codigodafe
+# rede
+[=mascote_celular@73x1.2.susto; =david@27x1.25.explica; *moedas@50; titulo:PROIBIRAM AS *BETS*. E AGORA?] Em setembro de dois mil e vinte e seis, uma medida provisória *proibiu* as bets no Brasil. E a internet pegou fogo.
+# cidade
+[=mamae@27x1.15.festa; =entregador@73x1.15.cruza; versus:JÁ ERA HORA / famílias endividadas / gente viciada|NÃO RESOLVE / vai ser escondido / cada um sabe de si] Uns comemoraram: já era hora! Outros disseram: agora vai ser tudo *escondido*.
+# circuito | Anbima e Datafolha
+[=robo@50x1.4.explica; grafico:APOSTA ONLINE EM 2025|Apostou 17, Não apostou 83] O fato é que, no ano anterior, dezessete em cada cem brasileiros tinham apostado *online*.
+# quarto_dev | 1 Timóteo 6:9
+[=jovem@50x1.3.triste; =moedas@19; =cartao@82; verso:@1Tm 6:9|armadilha] Paulo já explicava o truque: quem quer ficar rico *rápido* entra numa armadilha.
+# trigal | Provérbios 13:11
+[=semeador@28x1.2.cajado; =trigo@62x1.2; =mascote_semente@80x1+alegre; verso:@Pv 13:11|com o próprio trabalho] Enquanto isso, Provérbios fala de uma riqueza que cresce *devagar*, com trabalho.
+# celula
+[=david@28x1.2.abraca; =triste_hoje@70x1.15; lista:CONTE PARA ALGUÉM/ENTREGUE O CARTÃO POR UM TEMPO/O SUS ATENDE DE GRAÇA] Se isso te pegou, você não está *sozinho*. Conta para alguém. [item+] Entrega o cartão por um tempo. [item+] E procura o SUS, que atende de graça. [item+]
+# estudio
+[=david@50x1.5.coracao; siga:@] Fechar o site é uma coisa. Curar o *coração* é outra. Segue o Código da Fé.

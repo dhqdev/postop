@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -10,11 +11,13 @@ from fastapi.testclient import TestClient
 
 from app import custos, piloto
 from app import settings_store as st
-from app.db import Base, Episode, Expense, Idea, Job, Product, engine, session_scope
+from app.db import Base, Episode, Expense, Idea, Job, Product, Video, engine, session_scope
 from app.estudio import filme
-from app.estudio.roteiro import catalogo, conserta, nomes, prontos
+from app.estudio.roteiro import TEMAS, catalogo, conserta, conta_palavras, nomes, prontos
 from app.main import app
 from app.pipelines import canal
+
+ANTES = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
 
 @pytest.fixture()
@@ -28,20 +31,30 @@ def cli():
 
 def _ia_falsa(monkeypatch, respostas):
     """Troca a conversa com o OpenRouter por respostas prontas e anota o gasto como o original."""
-    fila = list(respostas)
+    fila, pedidos = list(respostas), []
 
     def fabrica(job_id=None, episode_id=None, nota=""):
         def fala(system, user, max_tokens):
+            pedidos.append(f"{system}\n{user}")
             r = fila.pop(0)
-            custos.registra(
-                "roteiro", "modelo/teste", 0.0014, 1, job_id=job_id, episode_id=episode_id, note=nota
+            fala.gastos.append(
+                custos.registra(
+                    "roteiro", "modelo/teste", 0.0014, 1, job_id=job_id, episode_id=episode_id, note=nota
+                )
             )
             return r, 0.0014, "modelo/teste"
 
+        fala.gastos = []
         return fala
 
     monkeypatch.setattr(canal, "conversa", fabrica)
-    return fila
+    return pedidos
+
+
+def _resposta(tema="parabolas", **mais):
+    """Um roteiro pronto no formato em que a IA responde."""
+    base = next(r for r in prontos() if r["tema"] == tema)
+    return {k: base[k] for k in ("titulo", "legenda", "hashtags", "cenas")} | mais
 
 
 def test_exige_login():
@@ -53,23 +66,32 @@ def test_exige_login():
             "/api/custos",
             "/api/piloto",
             "/api/produtos",
+            "/api/radar",
+            "/api/saldo",
+            "/api/custos/planilha.csv",
         ):
             assert c.get(rota).status_code == 401, rota
 
 
 def test_dados_do_canal(cli):
     d = cli.get("/api/canal").json()
-    assert len(d["temas"]) == 12 and all(t["ligado"] for t in d["temas"])
-    assert [v["key"] for v in d["visuais"]] == ["papel", "cinema", "3d", "ia"]
-    assert d["visuais"][0]["estimativa"]["gratis"] is True
-    assert d["visuais"][3]["estimativa"]["brl"] > 0.5
-    assert len(d["musicas"]) >= 15 and d["openrouter"] is False
+    assert len(d["temas"]) == 14 and all(t["ligado"] for t in d["temas"])
+    assert [t["key"] for t in d["temas"] if t["quente"]] == ["polemica", "atual"]
+    visuais = {v["key"]: v for v in d["visuais"]}
+    assert len(visuais) == 15 and not {"3d", "cinema"} & set(visuais)
+    assert all(v["estimativa"]["gratis"] == v["gratis"] == (k != "ia") for k, v in visuais.items())
+    assert visuais["ia"]["estimativa"]["brl"] > 0.5 and all(v["descricao"] for v in visuais.values())
+    assert "pixel" in visuais["papel"]["formatos"] and "pixel" not in visuais["gibi"]["formatos"]
+    assert len(d["musicas"]) >= 15 and len(d["artes"]) >= 4 and d["openrouter"] is False
+    assert d["auto_post"] is True and d["publisher_escolha"] == "auto" and "TikTok" in d["falta_para_postar"]
 
 
 def test_jeito_da_animacao_igual_ao_do_motor(cli):
     """As opções do painel são as que o motor sabe desenhar, e o pedido de um vídeo vale mais que o padrão."""
     a = cli.get("/api/canal").json()["animacao"]
-    assert [x["key"] for x in a["formato"]] == list(filme.FORMATOS) == catalogo()["papel"]["formatos"]
+    assert [x["key"] for x in a["formato"]] == list(filme.FORMATOS) == catalogo()["formatos"]
+    assert {x["key"] for x in a["abertura"]} == {"variadas", "nenhuma", *catalogo()["aberturas"]}
+    assert set(filme.LOOKS) == set(catalogo()["visuais"])
     assert {"corte", "desliza"} <= set(nomes("passagens")) and all(
         x["descricao"] for v in a.values() for x in v
     )
@@ -86,7 +108,48 @@ def test_jeito_da_animacao_igual_ao_do_motor(cli):
     cli.put("/api/settings", json={"values": {"passagens": "pagina", "camera": "viva"}})
     with session_scope() as s:
         o = canal.opcoes(s.get(Episode, e["id"]), None)
-    assert o.extras == {"formato": "pixel", "passagens": "pagina", "camera": "parada"}
+    assert o.extras == {
+        "abertura": "variadas",
+        "aderecos": "muitos",
+        "formato": "pixel",
+        "passagens": "pagina",
+        "camera": "parada",
+    }
+
+
+def test_abertura_do_roteiro_chega_ao_motor(cli):
+    r = {
+        **cli.get("/api/roteiros/haja-luz").json(),
+        "gancho": "E DEUS *DISSE*",
+        "selo": "Urgente",
+        "abertura": "vidro",
+    }
+    e = cli.post("/api/episodios", json={"visual": "gibi", "tema": "atual", "roteiro": r}).json()
+    with session_scope() as s:
+        o = canal.opcoes(s.get(Episode, e["id"]), None)
+    assert (o.tema, o.gancho, o.selo, o.abertura) == ("atual", "E DEUS *DISSE*", "Urgente", "vidro")
+    ruim, _ = conserta({**r, "abertura": "zzz"}, seu=True)
+    assert not ruim["abertura"]  # abertura que não existe volta a ser a do tema
+
+
+@pytest.mark.parametrize("slug", [r["slug"] for r in prontos()])
+def test_roteiro_pronto_esta_certo(slug):
+    """Nada a consertar, você abre e fecha o vídeo, mostra a passagem da Bíblia e cabe no tempo do TikTok."""
+    r = next(x for x in prontos() if x["slug"] == slug)
+    fala = [c["texto"] for c in r["cenas"]]
+    arrumado, avisos = conserta({**r, "cenas": [dict(c) for c in r["cenas"]]})
+    igual = lambda t: re.sub(r"\s|verso:@[^|\]]+", "", t)  # noqa: E731
+    assert not avisos and [igual(c["texto"]) for c in arrumado["cenas"]] == [igual(t) for t in fala]
+    assert "=david" in fala[0] and "titulo:" in fala[0] and "siga:@" in fala[-1]
+    livro = re.compile(r"(\d )?[A-ZÀ-Ú][a-zà-ú]+ \d")
+    assert any("verso:" in t or "{" in t for t in fala) or any(livro.match(c["etiqueta"]) for c in r["cenas"])
+    assert 70 <= conta_palavras(r["cenas"]) <= 170 and r["tema"] in {t.key for t in TEMAS}
+    assert r["legenda"] and "#codigodafe" in r["hashtags"] and len(r["titulo"]) <= 60
+
+
+def test_todo_tema_tem_roteiro_pronto():
+    tem = Counter(r["tema"] for r in prontos())
+    assert all(tem[t.key] for t in TEMAS) and min(tem["polemica"], tem["atual"]) >= 10
 
 
 def test_deixas_novas_passam_na_conferencia():
@@ -162,46 +225,73 @@ def test_conferir_troca_versiculo_e_perfil(cli):
 
 
 def test_escrever_com_ia(cli, monkeypatch):
-    base = next(r for r in prontos() if r["tema"] == "parabolas")
-    _ia_falsa(monkeypatch, [{k: base[k] for k in ("titulo", "legenda", "hashtags", "cenas")}])
+    _ia_falsa(monkeypatch, [_resposta()])
     d = cli.post("/api/roteiros/escrever", json={"tema": "parabolas", "assunto": "O filho que voltou"}).json()
     assert d["roteiro"]["cenas"] and d["roteiro"]["tema"] == "parabolas" and 0 < d["brl"] < 0.05
     assert d["roteiro"]["hashtags"].startswith("#codigodafe")
     assert cli.get("/api/custos").json()["mes_usd"] == pytest.approx(0.0014)
 
 
-def test_ia_recebe_so_objetos_que_o_visual_tem_em_3d(cli, monkeypatch):
-    base = next(r for r in prontos() if r["tema"] == "parabolas")
-    pedidos = []
+def test_texto_escrito_no_painel_entra_na_conta_do_video(cli, monkeypatch):
+    """Escrever custa antes de o vídeo existir: o gasto tem de aparecer no vídeo que nascer dali."""
+    _ia_falsa(monkeypatch, [_resposta(), _resposta()])
+    d = cli.post("/api/roteiros/escrever", json={"tema": "parabolas"}).json()
+    e = cli.post(
+        "/api/episodios", json={"visual": "gibi", "roteiro": d["roteiro"], "gastos": d["gastos"]}
+    ).json()
+    outro = cli.post("/api/roteiros/escrever", json={"tema": "parabolas"}).json()
+    cli.patch(f"/api/episodios/{e['id']}", json={"gastos": outro["gastos"]})
+    assert cli.get(f"/api/episodios/{e['id']}").json()["gasto"]["usd"] == pytest.approx(0.0028)
+    # ninguém puxa para si o gasto que já é de outro vídeo
+    b = cli.post("/api/episodios", json={"visual": "gibi", "gastos": d["gastos"]}).json()
+    assert cli.get(f"/api/episodios/{b['id']}").json()["gasto"]["usd"] == 0
+    with session_scope() as s:
+        v = Video(title="Pronto", file_path="a.mp4", meta={"episodio": e["id"]})
+        s.add(v)
+        s.flush()
+        s.add(Expense(kind="imagem", model="m/img", usd=0.04, units=1, episode_id=e["id"], created_at=ANTES))
+        vid = v.id
+    lista = cli.get("/api/videos").json()
+    assert lista[0]["id"] == vid and lista[0]["gasto"]["usd"] == pytest.approx(0.0428)
+    assert [i["tipo"] for i in lista[0]["gasto"]["itens"]] == ["imagem", "roteiro"]
+    c = cli.get("/api/custos").json()
+    assert c["videos"][0]["usd"] == pytest.approx(0.0428) and c["videos_mes"] == 1
+    assert {m["modelo"] for m in c["por_modelo"]} >= {"modelo/teste"}
 
-    def fabrica(job_id=None, episode_id=None, nota=""):
-        def fala(system, user, max_tokens):
-            pedidos.append(system)
-            return {k: base[k] for k in ("titulo", "legenda", "hashtags", "cenas")}, 0.0014, "modelo/teste"
 
-        return fala
+def test_cada_gravacao_paga_so_o_que_for_novo(cli):
+    """Duas gravações do mesmo episódio: o que foi pago antes da primeira é dela, o resto é da segunda."""
+    agora = datetime.now(timezone.utc)
+    with session_scope() as s:
+        e = Episode(title="Dois", script={}, options={})
+        s.add(e)
+        s.flush()
+        for h in (5, 2):
+            s.add(
+                Video(
+                    title="v",
+                    file_path="a.mp4",
+                    meta={"episodio": e.id},
+                    created_at=agora - timedelta(hours=h),
+                )
+            )
+        for h, usd in ((6, 0.10), (5.5, 0.01), (3, 0.02), (1, 0.50)):
+            s.add(
+                Expense(
+                    kind="imagem", model="m", usd=usd, episode_id=e.id, created_at=agora - timedelta(hours=h)
+                )
+            )
+    novo, velho = cli.get("/api/videos").json()
+    assert velho["gasto"]["usd"] == pytest.approx(0.11) and novo["gasto"]["usd"] == pytest.approx(0.02)
 
-    monkeypatch.setattr(canal, "conversa", fabrica)
-    so_papel = set(nomes("coisas")) - set(nomes("coisas", "3d"))
-    assert so_papel and len(so_papel) < len(nomes("coisas")) / 5  # quase tudo já tem foto 3D
-    for visual in ("papel", "3d", "cinema"):
-        r = cli.post("/api/roteiros/escrever", json={"tema": "parabolas", "visual": visual})
-        assert r.status_code == 200
-        lista = next(x for x in pedidos[-1].splitlines() if x.startswith("OBJETOS E BICHOS")).split(": ")[1]
-        assert (so_papel <= set(lista.split())) == (visual == "papel"), visual
 
-
-def test_roteiros_prontos_so_usam_objetos_com_foto_3d():
-    todos, em_3d = set(nomes("coisas")), set(nomes("coisas", "3d"))
-    planos = {
-        (r["slug"], m)
-        for r in prontos()
-        for c in r["cenas"]
-        for deixa in re.findall(r"\[([^\]]*)\]", c["texto"])
-        for m in re.findall(r"(?:^|;)\s*[<>^_*~=|%]([a-z][a-z0-9_]*)", deixa)
-        if m in todos and m not in em_3d
-    }
-    assert not planos
+def test_planilha_de_gastos(cli):
+    with session_scope() as s:
+        s.add(Expense(kind="roteiro", model="m", usd=0.5, units=1, note="=SOMA(A1)"))
+    r = cli.get("/api/custos/planilha.csv")
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+    linha = r.text.splitlines()[1]
+    assert ";0,50000;" in linha and ";'=SOMA(A1);" in linha  # nada do que vem de fora vira fórmula
 
 
 def test_escrever_sem_chave_explica(cli):
@@ -219,7 +309,8 @@ def test_teto_do_mes_barra_a_ia(cli, monkeypatch):
     roteiro = cli.get("/api/roteiros/haja-luz").json()
     e = cli.post("/api/episodios", json={"visual": "ia", "tema": "biblia_dev", "roteiro": roteiro}).json()
     assert "teto" in cli.post(f"/api/episodios/{e['id']}/gravar", json={}).json()["detail"]
-    cli.patch(f"/api/episodios/{e['id']}", json={"visual": "3d"})
+    assert cli.patch(f"/api/episodios/{e['id']}", json={"visual": "3d"}).status_code == 400  # saiu de linha
+    cli.patch(f"/api/episodios/{e['id']}", json={"visual": "gibi"})
     assert cli.post(f"/api/episodios/{e['id']}/gravar", json={}).status_code == 200  # sem IA não tem custo
 
 
@@ -294,7 +385,7 @@ def test_aprovacoes(cli):
 
 def test_copiar_e_apagar(cli):
     r = cli.get("/api/roteiros/ctrl-z").json()
-    e = cli.post("/api/episodios", json={"visual": "cinema", "tema": r["tema"], "roteiro": r}).json()
+    e = cli.post("/api/episodios", json={"visual": "neon", "tema": r["tema"], "roteiro": r}).json()
     c = cli.post(f"/api/episodios/{e['id']}/copiar").json()
     assert (
         c["id"] != e["id"]
@@ -310,13 +401,10 @@ def test_inicio_custos_e_personagem(cli):
     d = cli.get("/api/inicio").json()
     assert d["maquina"]["cpus"] >= 1 and d["proximos"] == []
     c = cli.get("/api/custos").json()
-    assert len(c["dias"]) == 30 and len(c["meses"]) == 6 and len(c["por_visual"]) == 6
-    assert (
-        cli.put("/api/personagem", json={"receita": "h2 castanho/topete", "roupa3d": "moletom"}).json()[
-            "roupa3d"
-        ]
-        == "moletom"
-    )
+    assert len(c["dias"]) == 30 and len(c["meses"]) == 6 and len(c["por_visual"]) == 17
+    assert d["saldo"]["tem_chave"] is False and c["saldo"]["brl"] is None and c["previsao"]["videos"] > 0
+    boneco = {"receita": "h2 castanho/topete", "roupa": "moletom"}
+    assert cli.put("/api/personagem", json=boneco).json() == boneco
     assert cli.put("/api/personagem", json={"receita": "<script>"}).status_code == 422
 
 
@@ -334,6 +422,22 @@ def test_gasto_do_mes_no_fuso(cli):
         )
         s.flush()
         assert custos.gasto_mes(s, datetime(2026, 12, 15, tzinfo=timezone.utc)) == 2
+
+
+def test_gasto_de_hoje_igual_em_toda_tela(cli):
+    """De madrugada em Londres ainda é ontem no Brasil: o dia começa à meia-noite daqui."""
+    meia_noite = datetime.now(custos.fuso()).replace(hour=0, minute=0, second=0, microsecond=0)
+    utc = meia_noite.astimezone(timezone.utc)
+    with session_scope() as s:
+        for usd, quando in ((0.5, utc - timedelta(minutes=5)), (0.01, utc + timedelta(seconds=1))):
+            s.add(Expense(kind="roteiro", model="m", usd=usd, created_at=quando))
+        s.add(Job(kind="canal", status="done", title="Um vídeo", params={}, cost_usd=0.01))
+        s.flush()
+        assert custos.gasto_desde(s, meia_noite) == custos.gasto_desde(s, utc) == pytest.approx(0.01)
+    hoje = round(custos.reais(0.01), 2)
+    assert cli.get("/api/inicio").json()["hoje_brl"] == hoje
+    assert round(cli.get("/api/custos").json()["hoje_brl"], 2) == hoje
+    assert cli.get("/api/jobs").json()[0]["cost_brl"] == round(custos.reais(0.01), 4)
 
 
 def test_tarefa_antiga_nao_volta(cli):
@@ -364,11 +468,13 @@ def test_piloto_respeita_silencio_e_antecedencia():
 
 
 def test_rodizio_de_visual_e_produto(cli):
-    o = {**piloto.PADRAO, "visuais": {"papel": 2, "3d": 1, "cinema": 1, "ia": 0}, "produto_cada": 3}
+    o = {**piloto.PADRAO, "visuais": {"papel": 2, "gibi": 1, "neon": 1, "ia": 0}, "produto_cada": 3}
     usados: list[str] = []
-    for _ in range(8):
-        usados.append(piloto.escolhe_visual(o, usados))
-    assert usados.count("papel") == 4 and usados.count("3d") == 2 and usados.count("cinema") == 2
+    for _ in range(12):
+        usados.insert(0, piloto.escolhe_visual(o, usados))
+    assert all(a != b for a, b in zip(usados, usados[1:], strict=False))  # nunca dois iguais seguidos
+    assert usados.count("papel") >= 5 and usados.count("gibi") >= 3 and usados.count("neon") >= 3
+    assert piloto.escolhe_visual({"visuais": {"papel": 1}}, ["papel"]) == "papel"
     with session_scope() as s:
         s.add(Product(name="E-book", active=True))
         s.flush()
@@ -376,19 +482,37 @@ def test_rodizio_de_visual_e_produto(cli):
     assert com == [False, False, True, False, False, True, False]
 
 
-def test_piloto_reveza_os_formatos_do_papel(cli):
+def test_rodizio_padrao_passa_por_todos_os_visuais_gratis(cli):
+    usados: list[str] = []
+    for n in range(40):
+        usados.insert(0, piloto.escolhe_visual(piloto.PADRAO, usados, TEMAS[n % len(TEMAS)].key))
+    assert set(usados) == set(filme.GRATIS)
+
+
+def test_piloto_reveza_os_formatos(cli):
     o = cli.put(
         "/api/piloto", json={"formatos": ["pixel", "zzz", "variado", "cabecao"], "visuais": {"papel": 1}}
     ).json()["opcoes"]
     assert o["formatos"] == ["variado", "cabecao", "pixel"]
+    so = lambda v: {**piloto.opcoes(), "visuais": {v: 1}}  # noqa: E731
     with session_scope() as s:
-        vistos = [
-            piloto.cria(s, {**piloto.opcoes(), "visuais": {"papel": 1}}, None).options["formato"]
-            for _ in range(6)
-        ]
-        assert "formato" not in piloto.cria(s, {**piloto.opcoes(), "visuais": {"3d": 1}}, None).options
+        vistos = [piloto.cria(s, so("papel"), None).options["formato"] for _ in range(6)]
+        # pixel só existe no papel: nos outros visuais ele fica de fora do rodízio
+        outros = {piloto.cria(s, so("gibi"), None).options["formato"] for _ in range(4)}
     assert sorted(vistos[:3]) == sorted(o["formatos"]) and vistos[3:] == vistos[:3]
+    assert outros == {"variado", "cabecao"}
     assert cli.put("/api/piloto", json={"formatos": []}).json()["opcoes"]["formatos"] == ["variado"]
+
+
+def test_assunto_quente_tem_a_maior_parte_da_agenda():
+    o, usados = {**piloto.PADRAO, "quentes": 75}, []
+    for _ in range(40):
+        usados.insert(0, "atual" if piloto.vez_de_quente(o, usados) else "familia")
+    assert 0.7 <= usados.count("atual") / len(usados) <= 0.8
+    assert not any(usados[i] == usados[i + 1] == "familia" for i in range(39))
+    assert not piloto.vez_de_quente({**o, "quentes": 0}, []) and piloto.vez_de_quente(
+        {**o, "quentes": 100}, ["atual"] * 9
+    )
 
 
 def test_passo_do_piloto_cria_uma_vez_so(cli):
@@ -416,9 +540,7 @@ def test_media_real_do_roteiro_entra_na_estimativa(cli):
 
 def test_compara_o_preco_dos_visuais(cli):
     d = cli.post("/api/estimativas", json={"cenas": 7, "segundos": 40}).json()
-    assert (
-        d["visuais"]["papel"]["gratis"] and d["visuais"]["3d"]["gratis"] and d["visuais"]["cinema"]["gratis"]
-    )
+    assert all(d["visuais"][k]["gratis"] for k in filme.GRATIS) and not d["visuais"]["ia"]["gratis"]
     assert d["modos"]["cenario"]["brl"] < d["modos"]["video"]["brl"]
 
 
@@ -503,4 +625,7 @@ def test_gastos_ao_mesmo_tempo_somam_todos(cli):
         list(tp.map(lambda _: custos.registra("imagem", "m", 0.01, job_id=jid), range(18)))
     with session_scope() as s:
         assert s.get(Job, jid).cost_usd == pytest.approx(0.18)
-        assert custos.gasto_do_trabalho(s, jid) == pytest.approx(0.18)
+        v = Video(title="v", file_path="a.mp4", job_id=jid, meta={})
+        s.add(v)
+        s.flush()
+        assert custos.por_video(s, [v])[v.id]["usd"] == pytest.approx(0.18)

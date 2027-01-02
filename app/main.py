@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import auth, canal_api, piloto, publicador, rede, tiktok
+from . import auth, canal_api, custos, migra, piloto, publicador, rede, saldo, tiktok
 from . import settings_store as st
 from .config import config
 from .db import Episode, Job, Video, get_db, init_db, iso
@@ -31,6 +31,7 @@ async def lifespan(_app: FastAPI):
     for d in (config.media_dir, config.work_dir, config.models_dir, config.data_dir / "musicas"):
         d.mkdir(parents=True, exist_ok=True)
     init_db()
+    migra.roda()
     for warning in config.insecure_defaults():
         log.warning("ATENÇÃO: %s", warning)
     yield
@@ -134,12 +135,13 @@ def put_settings(data: SettingsIn, _: str = User) -> dict:
 
 
 @app.post("/api/openrouter/test")
-def openrouter_test(_: str = User) -> dict:
-    try:
-        info = OpenRouter(st.get("openrouter_api_key"), timeout=30).key_info()
-    except OpenRouterError as exc:
-        raise HTTPException(400, str(exc)) from exc
-    return {"ok": True, "info": info}
+def openrouter_test(db: Session = Depends(get_db), _: str = User) -> dict:
+    """A chave funciona? Aproveita e traz o saldo e o que ela já gastou."""
+    if not st.get("openrouter_api_key", db):
+        raise HTTPException(400, "Coloque e salve a chave do OpenRouter primeiro.")
+    if erro := saldo.consulta(agora_mesmo=True).get("erro"):
+        raise HTTPException(400, erro)
+    return {"ok": True, **saldo.mostra(db)}
 
 
 @app.get("/api/openrouter/models")
@@ -164,6 +166,7 @@ def job_dict(j: Job, with_log: bool = False) -> dict:
         "result": j.result,
         "error": j.error,
         "cost_usd": round(j.cost_usd or 0, 4),
+        "cost_brl": round(custos.reais(j.cost_usd or 0), 4),
         "created_at": iso(j.created_at),
         "finished_at": iso(j.finished_at),
     }
@@ -230,6 +233,8 @@ def retry_job(job_id: int, db: Session = Depends(get_db), _: str = User) -> dict
         novo = piloto.grava(db, e)
         db.commit()
         return job_dict(novo)
+    if j.kind in ("radar", "narracao"):
+        return _enqueue(db, j.kind, j.title, params)
     if j.kind != "tiktok_post":
         raise HTTPException(400, "Este tipo de vídeo era do PostOp antigo e foi aposentado")
     if params.get("video_id"):
@@ -252,8 +257,9 @@ def delete_job(job_id: int, db: Session = Depends(get_db), _: str = User) -> dic
 
 
 # ------------------------------------------------------------------ vídeos
-def video_dict(v: Video) -> dict:
+def video_dict(v: Video, gasto: dict | None = None) -> dict:
     return {
+        "gasto": gasto or {"usd": 0.0, "brl": 0.0, "itens": []},
         "id": v.id,
         "job_id": v.job_id,
         "kind": v.kind,
@@ -272,6 +278,11 @@ def video_dict(v: Video) -> dict:
     }
 
 
+def videos_com_custo(db: Session, videos: list[Video]) -> list[dict]:
+    contas = custos.por_video(db, videos)
+    return [video_dict(v, contas.get(v.id)) for v in videos]
+
+
 @app.get("/api/videos")
 def list_videos(
     limit: int = 100, job_id: int | None = None, db: Session = Depends(get_db), _: str = User
@@ -279,7 +290,7 @@ def list_videos(
     stmt = select(Video).order_by(Video.id.desc()).limit(min(limit, 500))
     if job_id:
         stmt = stmt.where(Video.job_id == job_id)
-    return [video_dict(v) for v in db.execute(stmt).scalars()]
+    return videos_com_custo(db, list(db.execute(stmt).scalars()))
 
 
 class VideoPatch(BaseModel):
@@ -296,7 +307,7 @@ def patch_video(video_id: int, data: VideoPatch, db: Session = Depends(get_db), 
     for k, val in data.model_dump(exclude_none=True).items():
         setattr(v, k, val)
     db.commit()
-    return video_dict(v)
+    return videos_com_custo(db, [v])[0]
 
 
 @app.delete("/api/videos/{video_id}")
@@ -339,7 +350,7 @@ def post_video(video_id: int, data: PostIn, db: Session = Depends(get_db), _: st
         raise HTTPException(400, "O arquivo deste vídeo já foi apagado pela limpeza automática")
     params = data.model_dump()
     params["video_id"] = video_id
-    params["mode"] = params["mode"] or st.get("tiktok_default_mode", db)
+    params["mode"] = params["mode"] or publicador.MODO_API.get(publicador.caminho(), "inbox")
     falta = publicador.pronto_para("upload_post" if params["mode"] == "upload_post" else "direto")
     if falta:
         raise HTTPException(400, falta)

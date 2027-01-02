@@ -1,6 +1,6 @@
 /* NOVIDADES: desenhos que as histórias foram pedindo (mesmas medidas de coisas.js e bichos.js). */
 (() => {
-  const { COISA, tom, chama, cara, cor } = Papel, s = Math.sin, c = Math.cos, abs = Math.abs, PI = Math.PI, ST = '#231712';
+  const { COISA, tom, chama, cara, cor } = Papel, s = Math.sin, c = Math.cos, abs = Math.abs, PI = Math.PI, ST = '#231713';
   const O = (nome, cx, partes, op = {}) => { COISA[nome] = { cx, partes: typeof partes === 'function' ? [{ cx, d: partes }] : partes, ...op }; }, B = (n, cx, p, op) => O(n, cx, p, { bicho: true, ...op });
   const perna = (x, y, w, h, k, f, pe) => ({ p: [x, y], cx: [x - w, y - w, x + w, y + h + 5], d: G => { G.r(x - w / 2, y - w * .3, w, h + w * .3, w * .42, k); if (pe) G.r(x - w / 2 - .5, y + h - 7, w + 1.5, 7.5, 3, pe); }, m: (T, q) => ({ r: q.anda ? s(q.fase * 1.15 + f) * .52 * q.anda : 0 }) });
   const rosto = (x, y, op) => (g, T, q) => { g.save(); g.translate(x, y); cara(g, T, q, op); const X = op.x || 0, by = op.by ?? 13; if (op.boca !== 0) { g.strokeStyle = op.cb || ST; g.lineWidth = op.bw || 2.4; g.lineCap = 'round'; g.beginPath(); const k = op.bl || 1; if (q.ex === 'triste' || q.ex === 'chora' || q.pose === 'triste') { g.moveTo(X - 6 * k, by + 3); g.quadraticCurveTo(X, by - 3, X + 6 * k, by + 3); } else { g.moveTo(X - 6 * k, by - 1); g.quadraticCurveTo(X, by + 6 * k, X + 6 * k, by - 1); } g.stroke(); } g.restore(); };

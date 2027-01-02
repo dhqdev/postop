@@ -1,0 +1,21 @@
+titulo: Jesus e o cancelamento
+tema: polemica
+musica: viola
+gancho: Jesus *cancelaria* alguém?
+legenda: Hoje a pedra tem botão de enviar. João 8 é mais atual do que parece. 🪨📱
+hashtags: #cancelamento #joao8 #graca #redessociais #codigodafe
+# rede
+[=david@50x1.35.celular; *celular_alerta@18,46; *celular_redes@82,46; titulo:JESUS *CANCELARIA* ALGUÉM?] Alguém errou. Em uma hora, dez mil pessoas já comentaram, xingaram e *compartilharam*. Você também?
+# jerusalem | João 8
+[=ana@50x1.15.vergonha; =escriba@22x1.1.aponta; =povo1@80x1.05.bravo; =pedra@35; =pedra#2@66; b:PEGA ELA!] Levaram uma mulher até Jesus, no meio de todo mundo. O print daquela época era na praça. E já tinha gente falando em *pedra*.
+# templo | João 8:7
+[=jesus@50x1.25.joelho; verso:@Jo 8:7|sem pecado] Jesus se abaixou, escreveu na *terra*, e falou uma frase só.
+# templo
+[=pedra@24; =pedra#2@40; =pedra#3@62; =escriba@72x1.1.triste; som pedra; b:AS PEDRAS FORAM CAINDO] E eles foram saindo. Um por *um*. Do mais velho até o último. [-escriba]
+# manha | João 8:11
+[=jesus@29x1.2.acena; =ana@72x1.15.sente; verso:@Jo 8:11|não a condeno] Repara: ele não fingiu que não houve erro. Mas deu para ela um *recomeço*.
+# estudio
+[=david@50x1.4.explica; codigo:antes_de_comentar|eu sei a história toda? / eu falaria isso na cara? / eu também já errei?] Então, antes de comentar, testa. Eu sei a história *toda*? Eu falaria isso na cara?
+# estudio
+[=david@50x1.5.coracao; frase:Hoje a pedra tem botão de enviar.] Hoje a pedra tem *botão* de enviar. Solta a sua.
+[david.acena; siga:@] E segue o Código da Fé.

@@ -4,7 +4,7 @@
 const TIPOS = {
   gente: ["Pessoas", "user", "gente"], mascote: ["Mascotes", "chip", "mascotes"], grupo: ["Grupos", "user", "grupos"], fundo: ["Cenários", "mountain", "fundos"], coisa: ["Objetos", "shapes", "coisas"],
   bicho: ["Animais", "sprout", "bichos"], ceu: ["Céu e ar", "sun", "ceu"], cartao: ["Cartões", "card", "blocos"], pose: ["Poses", "rocket", "poses"], cara: ["Expressões", "user", "caras"], fx: ["Efeitos", "sparkle", "fx"],
-  formato: ["Formatos", "shapes", "formatos"], passagem: ["Passagens", "layers", "passagens"],
+  abertura: ["Aberturas", "bolt", "aberturas"], formato: ["Formatos", "shapes", "formatos"], passagem: ["Passagens", "layers", "passagens"],
 };
 /* cartões de texto: [exemplo, para que serve, como escrever] */
 const CARTOES = {
@@ -32,22 +32,16 @@ ICONS.mountain = '<path d="M2.5 20 9 9l3.5 6 2.5-3.75L21.5 20z"/><path d="M9 9V3
 
 async function nomesDe(tipo, look) {
   await Motor.abre();
-  const c = Papel.catalogo("papel");
-  if (tipo === "formato") return c.formatos; if (tipo === "passagem") return Papel.catalogo(look).passagens;
+  const c = Papel.catalogo();
+  if (tipo === "formato") return c.formatos.filter((f) => visualDe(look).formatos.includes(f)); if (tipo === "passagem") return c.usa[look] || c.passagens;
   if (tipo === "cartao") return Object.keys(CARTOES).filter((k) => c.blocos.includes(k) || k === "lista");
-  const vivo = (n) => n.startsWith("mascote_"); let l = tipo === "mascote" ? c.gente.filter(vivo) : tipo === "gente" ? c.gente.filter((n) => !vivo(n)) : c[TIPOS[tipo][2]];
-  if (look !== "papel") { // no 3D: primeiro o que tem foto própria, depois os outros nomes da mesma foto; o que só existe em papel e cenário repetido não aparecem
-    const m = await Mini.pecas3d(); if (tipo === "fundo") return l.filter((n) => n in (m.cenarios || {}));
-    if (["coisa", "bicho", "ceu"].includes(tipo)) { await Papel.leMapa3d(); l = Papel.catalogo(look)[TIPOS[tipo][2]]; }
-    const tem = ["gente", "mascote"].includes(tipo) ? m.elenco : ["coisa", "bicho", "ceu"].includes(tipo) ? m.pecas : null;
-    if (tem) l = [...l].sort((a, b) => (b in tem) - (a in tem));
-  }
+  const vivo = (n) => n.startsWith("mascote_"), l = tipo === "mascote" ? c.gente.filter(vivo) : tipo === "gente" ? c.gente.filter((n) => !vivo(n)) : c[TIPOS[tipo][2]];
   return tipo === "gente" ? ["david", ...l.filter((n) => !n.startsWith("david"))] : l;
 }
 const semAcento = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const PROPORCAO = { fundo: [180, 260], gente: [170, 200], grupo: [220, 170], pose: [170, 200], cara: [170, 170], fx: [180, 220], cartao: [220, 240], mascote: [170, 190], formato: [200, 200], passagem: [180, 250] };
+const PROPORCAO = { fundo: [180, 260], gente: [170, 200], grupo: [220, 170], pose: [170, 200], cara: [170, 170], fx: [180, 220], cartao: [220, 240], mascote: [170, 190], formato: [200, 200], passagem: [180, 250], abertura: [180, 250] };
 const MOTOR_DO = { bicho: "coisa", ceu: "coisa", mascote: "gente" }; // como o motor chama cada tipo
-const nomePeca = (tipo, n) => tipo === "cartao" ? CARTOES[n][1] : tipo === "formato" ? state.canal.animacao.formato.find((f) => f.key === n)?.nome || n : bonito(n);
+const nomePeca = (tipo, n) => tipo === "cartao" ? CARTOES[n][1] : ["formato", "abertura"].includes(tipo) ? state.canal.animacao[tipo].find((f) => f.key === n)?.nome || n : tipo === "passagem" && n === "cacos" ? "cacos de vidro" : bonito(n);
 function celula(tipo, nome) {
   const [w, h] = PROPORCAO[tipo] || [170, 170], motor = MOTOR_DO[tipo] || tipo, alvo = tipo === "cartao" ? CARTOES[nome][0].replace(/^lista:.*/, "lista:ORAR/LER/SERVIR; item+") : nome;
   return `<button type="button" class="peca" data-nome="${esc(nome)}" title="${esc(nomePeca(tipo, nome))}"><canvas width="${w * 1.5}" height="${h * 1.5}" style="aspect-ratio:${w}/${h}" data-mini="${esc(motor)}:${esc(alvo)}"></canvas><span>${esc(nomePeca(tipo, nome))}</span></button>`;
@@ -76,20 +70,21 @@ function escolhePeca(tipos, look, titulo, ao) {
 /* ------------------------------------------------------------ a aba */
 const USO = { gente: "=NOME@50x1.4", mascote: "=NOME@50x1.4", passagem: "passa NOME", grupo: "=NOME@50x1.1", coisa: "=NOME@75", bicho: "=NOME@70", ceu: "~NOME@75,20", pose: "david.NOME", cara: "david+NOME", fx: "fx NOME" };
 routes["/acervo"] = async (query, vale) => {
-  let tipo = TIPOS[query.get("tipo")] || ["sons", "musicas"].includes(query.get("tipo")) ? query.get("tipo") : pref("acervo", "gente"), look = pref("acervoLook", "papel");
+  let tipo = TIPOS[query.get("tipo")] || ["sons", "musicas"].includes(query.get("tipo")) ? query.get("tipo") : pref("acervo", "gente"), look = lookPref("acervoLook");
   $("#view").innerHTML = pageHead("shapes", "Acervo", "Tudo o que os seus vídeos podem usar. Desenhado por código, sem custo e sem direito autoral de terceiros.") +
     `<div class="abas-rol" role="tablist" id="ac-abas">${[...Object.entries(TIPOS).map(([k, v]) => [k, v[0]]), ["musicas", "Músicas"], ["sons", "Sons"]].map(([k, n]) => `<button type="button" role="tab" data-t="${k}">${n}<small></small></button>`).join("")}</div>
     <div class="toolbar"><div class="input-icon grow">${ic("search")}<input type="search" id="ac-q" placeholder="Procurar" autocomplete="off" aria-label="Procurar no acervo"></div>
-      <div id="ac-look">${radioChips("aclook", [["papel", "Papel"], ["cinema", "Cinema"], ["3d", "3D"]], look, "Visual")}</div></div><div id="ac"></div>`;
+      </div><div id="ac-look">${fitaLooks("aclook", look)}</div><div id="ac"></div>`;
+  mostraFita($("#ac-look"));
   const conta = async () => {
-    const q = look; try { const n = Object.fromEntries(await Promise.all(Object.keys(TIPOS).map(async (k) => [k, (await nomesDe(k, k === "formato" ? "papel" : q)).length]))); n.musicas = state.canal.musicas.length; n.sons = SONS.length; if (q === look) $$("#ac-abas button").forEach((x) => { $("small", x).textContent = n[x.dataset.t]; }); } catch (e) { toast(e.message, true); }
+    const q = look; try { const n = Object.fromEntries(await Promise.all(Object.keys(TIPOS).map(async (k) => [k, (await nomesDe(k, q)).length]))); n.musicas = state.canal.musicas.length; n.sons = SONS.length; if (q === look) $$("#ac-abas button").forEach((x) => { $("small", x).textContent = n[x.dataset.t]; }); } catch (e) { toast(e.message, true); }
   };
   const desenha = async () => {
     $$("#ac-abas button").forEach((b) => { const on = b.dataset.t === tipo; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); if (on) b.scrollIntoView({ block: "nearest", inline: "center" }); });
-    savePref("acervo", tipo); savePref("acervoLook", look); const som = ["sons", "musicas"].includes(tipo); $("#ac-look").hidden = som || tipo === "formato";
+    savePref("acervo", tipo); savePref("acervoLook", look); const som = ["sons", "musicas"].includes(tipo); $("#ac-look").hidden = som;
     if (som) return listaSons($("#ac"), tipo, $("#ac-q").value);
     $("#ac").innerHTML = `<div class="carregando"><span class="roda"></span> Abrindo o estúdio…</div>`;
-    const qual = tipo === "formato" ? "papel" : look; await gradeAcervo($("#ac"), tipo, qual, $("#ac-q").value, (n) => mostraPeca(tipo, n, qual));
+    const qual = look; await gradeAcervo($("#ac"), tipo, qual, $("#ac-q").value, (n) => mostraPeca(tipo, n, qual));
   };
   $("#ac-abas").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) { tipo = b.dataset.t; $("#ac-q").value = ""; desenha().catch((x) => toast(x.message, true)); } });
   $("#ac-q").addEventListener("input", calma(() => desenha().catch((x) => toast(x.message, true)), 250));
@@ -101,17 +96,17 @@ routes["/acervo"] = async (query, vale) => {
 function mostraPeca(tipo, nome, look) {
   const deixa = tipo === "cartao" ? CARTOES[nome][0] : tipo === "fundo" ? nome : (USO[tipo] || "=NOME@50").replace("NOME", nome), codigo = tipo === "fundo" ? deixa : `[${deixa}]`;
   const uso = tipo === "fundo" ? "Nome do cenário para usar em uma cena:" : tipo === "cartao" ? esc(CARTOES[nome][2]) : tipo === "passagem" ? "As passagens variam sozinhas. Para escolher esta, coloque no começo da cena que entra:" : "No roteiro, entre colchetes:";
-  modal(esc(maiuscula(nomePeca(tipo, nome))), `<div class="peca-grande"><div id="pp"></div><div>${tipo === "formato" ? `<p>${esc(state.canal.animacao.formato.find((f) => f.key === nome).descricao)}</p><p class="muted">Vale para o vídeo inteiro, só no visual Papel. Escolha na aba <b>Visual</b> do vídeo, no <a href="#/piloto">piloto automático</a> ou como padrão nas <a href="#/configuracoes?aba=gravacao">Configurações</a>.</p>`
+  modal(esc(maiuscula(nomePeca(tipo, nome))), `<div class="peca-grande"><div id="pp"></div><div>${["formato", "abertura"].includes(tipo) ? `<p>${esc(state.canal.animacao[tipo].find((f) => f.key === nome).descricao)}</p><p class="muted">${tipo === "abertura" ? "Entra sozinha no começo do vídeo: cada tema tem as suas, e elas se revezam. Para escolher, abra a aba <b>Roteiro</b> do vídeo." : "Vale para o vídeo inteiro. Escolha na aba <b>Visual</b> do vídeo ou no <a href=\"#/piloto\">piloto automático</a>."} O padrão fica nas <a href="#/configuracoes?aba=gravacao">Configurações</a>.</p>`
     : `<p class="muted">${uso}</p><div class="copy"><code>${esc(codigo)}</code><button type="button" class="btn small" data-act="copy" data-copy="${esc(codigo)}">${ic("copy", "sm")} Copiar</button></div>
     ${tipo === "passagem" ? "" : `<p class="small muted">No editor você não precisa copiar: use os botões de inserir abaixo de cada cena.</p>`}`}</div></div>`, "", "larga");
   const palco = caixaPalco($("#pp")), c = cenaDe(MOTOR_DO[tipo] || tipo, tipo === "cartao" ? deixa.replace(/^lista:.*/, "lista:ORAR/LER/SERVIR; item+") : nome);
   const cenas = tipo === "passagem" ? [0, 1, 0].map((i) => CENAS_PASSA[i]) : [c];
-  palco.poe(cenas.map((x) => ({ fundo: x.fundo, etiqueta: "", roteiro: x.roteiro })), { look, legendas: false, ...(tipo === "passagem" ? { passagens: nome, repete: true } : c.op) }).then(() => palco.toca()).catch((e) => toast(e.message, true));
+  palco.poe(cenas.map((x) => ({ fundo: x.fundo, etiqueta: "", roteiro: x.roteiro })), { look, legendas: false, abertura: "nenhuma", aderecos: "nenhum", ...(tipo === "passagem" ? { passagens: nome, repete: true } : c.op), ...(tipo === "abertura" ? { tema: c.tema, gancho: c.gancho } : {}) }).then(() => palco.toca()).catch((e) => toast(e.message, true));
   const fecha = new MutationObserver(() => { if (!$("#pp")) { palco.acabaTudo(); fecha.disconnect(); } }); fecha.observe($("#modal-box"), { childList: true });
 }
 
 /* ------------------------------------------------------------ sons e músicas */
-const SONS = ["amassa", "baque", "boing", "bolha", "brilho", "camelo", "certo", "chuva", "cidade", "clique", "coro", "digital", "erro", "festa", "fogo", "folha", "folha1", "harpa", "impacto", "magia", "mar", "neve", "noite", "notif", "ondas", "palmas", "passaros", "passos", "pop", "povo", "rasgo", "riacho", "servidor", "sino", "sopro", "subida", "tecla", "tic", "trombeta", "trovao", "vento", "vupt"];
+const SONS = ["amassa", "baque", "boing", "bolha", "brilho", "camelo", "carimbo", "certo", "chuva", "cidade", "clique", "coro", "digital", "erro", "festa", "fogo", "folha", "folha1", "glitch", "harpa", "impacto", "magia", "mar", "neve", "noite", "notif", "ondas", "palmas", "passaros", "passos", "plantao", "pop", "povo", "rasgo", "riacho", "servidor", "sino", "soco", "sopro", "subida", "tecla", "tic", "trombeta", "trovao", "vento", "vidro", "vupt", "ziper"];
 /* um tocador só para amostras: apertar outra para a anterior */
 const tocador = {
   a: new Audio(), url: "", b: null,

@@ -1,0 +1,19 @@
+titulo: A IA vai pegar o seu emprego?
+tema: atual
+musica: codigo
+legenda: Muita tarefa ela já faz. Mas tarefa não é vocação. O que só você faz? 💼🤖
+hashtags: #inteligenciaartificial #emprego #carreira #fe #codigodafe
+# escritorio
+[=robo@72x1.25.digita; =david@27x1.25.susto; titulo:A IA VAI PEGAR SEU *EMPREGO*?] Você chega para trabalhar, e tem um *robô* sentado na sua cadeira. É disso que você tem medo?
+# circuito
+[=mascote_ia@50x1.25+esperto; terminal:$ listar tarefas / escrever email: pronto / resumir reunião: pronto / montar planilha: pronto] Vamos ser honestos. Muita *tarefa* ela já faz: escreve, resume, calcula. E faz rápido.
+# hospital
+[=medica@28x1.15.abraca; =vovo_m@71x1.1.sente; versus:TAREFA / escrever / calcular|VOCAÇÃO / cuidar / decidir com amor] Mas tarefa não é *vocação*. Segurar a mão de quem está com medo, ela não faz.
+# jardim | Gênesis 2:15
+[=adao@29x1.2.segura:jarro_agua; =arvore_fruto@76x1.2; verso:@Gn 2:15|para cultivá-lo] O trabalho nasceu no *jardim*, antes do pecado. Não é castigo. Faz parte de quem você é.
+# oficina | Provérbios 22:29
+[=bezalel@50x1.25.martela; =martelo@20; =engrenagem@82,44; verso:@Pv 22:29|hábil] E a Bíblia elogia quem é *bom* no que faz.
+# sala_aula
+[=estudante@50x1.3.digita; lista:APRENDA UMA FERRAMENTA POR MÊS/CAPRICHE NO QUE É HUMANO/SEJA ALGUÉM DE CONFIANÇA] Então não foge. Aprende uma ferramenta nova por *mês*. [item+] Capricha no que é humano. [item+] E seja alguém de confiança. [item+]
+# estudio
+[=david@50x1.5.coracao; siga:@] O seu *valor* nunca esteve no crachá. Qual é a sua profissão? Conta aqui, e segue o Código da Fé.

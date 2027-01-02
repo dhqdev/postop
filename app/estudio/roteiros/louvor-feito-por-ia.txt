@@ -1,0 +1,20 @@
+titulo: Esse cantor gospel é uma IA
+tema: atual
+musica: ceu
+gancho: Esse cantor gospel é uma *IA*
+legenda: Aconteceu nos Estados Unidos, no fim de 2025. Louvor feito por máquina é louvor? Comenta sim ou não. 🎤🤖
+hashtags: #louvor #musicagospel #inteligenciaartificial #adoracao #codigodafe
+# palco_show
+[=mascote_robo@69x1.3.microfone; =david@25x1.2.susto; fx notas; titulo:ESSE CANTOR GOSPEL É UMA *IA*] A música emocionou muita gente e subiu para o *topo* da parada. Só que o cantor não existe.
+# estudio | Estados Unidos, 2025
+[=mascote_ia@28x1.1.explica; =teclado_musica@70x1.15; *trofeu@47x.85; b:Nº 1 EM VENDAS DIGITAIS DE GOSPEL] Foi nos Estados Unidos, no fim de dois mil e vinte e cinco. Voz de computador, e primeiro *lugar* em vendas digitais de música gospel.
+# igreja_hoje
+[=jovem@27x1.15.louvor; =cantora@73x1.15.triste; versus:QUE MAL TEM? / a letra é boa / me ajudou a orar|TEM PROBLEMA / ali ninguém adora / tira o lugar de alguém] Um lado diz: a letra é boa, e me ajudou a *orar*. O outro responde: mas ali ninguém está adorando.
+# noite | João 4:24
+[=davi@50x1.3.toca:harpa; =ovelha@82x.9; verso:@Jo 4:24|em espírito e em verdade] Jesus disse que o Pai procura quem adora em espírito e em *verdade*. Davi errava, chorava, e cantava assim mesmo.
+# circuito
+[=mascote_robo@50x1.25.duvida; codigo:louvor.py|letra = "Santo, Santo, Santo" / voz = "perfeita" / quem_adora = None] A máquina acerta todas as *notas*. Mas não tem ninguém para agradecer.
+# igreja
+[=igreja_povo@50x1.1.louvor; fx notas; frase:Deus ouve até desafinado.] Deus não procura a voz perfeita. Ele procura *você*. Desafinado mesmo.
+# estudio
+[=david@50x1.5.microfone; siga:@] Você cantaria essa música na sua igreja? Sim ou *não*? E segue o Código da Fé.

@@ -1,0 +1,20 @@
+titulo: Cristão pode achar namoro em aplicativo?
+tema: polemica
+musica: jardim
+gancho: Deus usa *aplicativo* de namoro?
+legenda: O primeiro "filtro" da Bíblia foi dar água para dez camelos. Gênesis 24 tem muito a ensinar. 🐪💍
+hashtags: #namorocristao #relacionamento #genesis24 #fe #codigodafe
+# quarto_dev
+[=david@50x1.3.pensa; =jovem@18x1.05.celular; =moca_hoje@83x1.05.celular; titulo:NAMORO POR *APLICATIVO* PODE?] Arrasta para a direita, arrasta para a esquerda. Será que Deus pode usar um *aplicativo* para formar um casal?
+# deserto | Gênesis 24
+[=servo@28x1.15.ora; =camelo@72x1.3; =camelo#2@90x1; b:MISSÃO: ACHAR UMA ESPOSA PARA ISAQUE] Há uns quatro mil anos, um servo viajou longe para achar uma *esposa* para Isaque. E sabe qual foi o filtro dele?
+# campo_seco | Gênesis 24
+[=rebeca@27x1.15.oferece:jarro; =poco@52x1; =camelo@80x1.25.bebe; conta:10|camelos com sede] Não foi foto. Foi *atitude*. Rebeca deu água para ele e para dez camelos!
+# rede
+[=mascote_celular@28x1.1+confuso; =mascote_coracao@73x1.1.duvida; versus:O QUE A TELA MOSTRA / melhor foto / melhor frase|O QUE ELA ESCONDE / o caráter / a fé] O aplicativo mostra a melhor *foto*. Mas não mostra como a pessoa trata o garçom.
+# jardim | Provérbios 31:30
+[=rute@50x1.25.ora; verso:@Pv 31:30|teme ao SENHOR] Provérbios já avisou: *beleza* engana. O que fica é o temor de Deus.
+# cafeteria
+[=david@50x1.4.conta3; lista:ENCONTRO SÓ EM LUGAR PÚBLICO/AVISE ALGUÉM DE CONFIANÇA/NUNCA MANDE DINHEIRO] E se for usar, três regras. Primeiro encontro em lugar *público*. [item+] Avisa alguém de confiança. [item+] E nunca, nunca manda dinheiro. [item+]
+# estudio
+[=david@50x1.5.coracao; siga:@] Conhece um casal que começou pela internet? *Marca* eles aqui. E segue o Código da Fé.

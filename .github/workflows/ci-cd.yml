@@ -134,13 +134,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # sobe a imagem como na VM (ARM, com os limites da stack) e grava um vídeo em cada visual
+  # sobe a imagem como na VM (ARM, com os limites da stack) e grava um vídeo em cada visual, em três máquinas
   prova:
-    name: Gravar vídeos numa máquina ARM
+    name: Gravar vídeos numa máquina ARM (${{ matrix.parte }})
     needs: docker
     if: ${{ !github.event.repository.private }} # máquina ARM é grátis só em repositório público
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ["1/3", "2/3", "3/3"]
     permissions:
       contents: read
       packages: read
@@ -156,6 +160,8 @@ jobs:
       - name: Subir painel, worker e banco
         run: docker compose -f .github/prova/compose.yml up -d --quiet-pull
       - name: Gravar
+        env:
+          PARTE: ${{ matrix.parte }}
         run: python3 .github/prova/prova.py
       - name: Memória do worker
         continue-on-error: true

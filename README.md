@@ -8,40 +8,55 @@
 Estúdio do canal **Código da Fé**: cria vídeos verticais que ligam a fé cristã com a tecnologia e posta no TikTok.
 Quem apresenta é sempre o mesmo personagem, feito a partir das fotos do dono do canal.
 
-## Os quatro visuais
+## 14 visuais de graça e um com IA
 
-| Visual | Como é feito | Custo de IA por vídeo |
-|---|---|---|
-| **Papel** (o principal) | Recorte de papel animado, desenhado por código | R$ 0 |
-| **Cinema** | Peças 3D com textura de pintura, luz de filme e letra de livro | R$ 0 |
-| **Estúdio 3D** | Personagem, elenco, objetos e cenários em 3D, já fotografados | R$ 0 |
-| **3D com IA** | Cenários, cenas ou vídeos criados no OpenRouter, com o mesmo personagem | mostrado antes de gravar |
+| <img src="app/static/estudio/capas/papel.webp" alt="Papel" width="150"><br>**Papel** | <img src="app/static/estudio/capas/gibi.webp" alt="Gibi" width="150"><br>**Gibi** | <img src="app/static/estudio/capas/neon.webp" alt="Neon" width="150"><br>**Neon** | <img src="app/static/estudio/capas/vitral.webp" alt="Vitral" width="150"><br>**Vitral** | <img src="app/static/estudio/capas/cordel.webp" alt="Cordel" width="150"><br>**Cordel** |
+|:-:|:-:|:-:|:-:|:-:|
+| <img src="app/static/estudio/capas/jornal.webp" alt="Jornal" width="150"><br>**Jornal** | <img src="app/static/estudio/capas/giz.webp" alt="Giz na lousa" width="150"><br>**Giz na lousa** | <img src="app/static/estudio/capas/planta.webp" alt="Planta azul" width="150"><br>**Planta azul** | <img src="app/static/estudio/capas/game.webp" alt="Videogame" width="150"><br>**Videogame** | <img src="app/static/estudio/capas/hacker.webp" alt="Hacker" width="150"><br>**Hacker** |
+| <img src="app/static/estudio/capas/mosaico.webp" alt="Mosaico" width="150"><br>**Mosaico** | <img src="app/static/estudio/capas/aquarela.webp" alt="Aquarela" width="150"><br>**Aquarela** | <img src="app/static/estudio/capas/cartaz.webp" alt="Cartaz" width="150"><br>**Cartaz** | <img src="app/static/estudio/capas/feltro.webp" alt="Feltro" width="150"><br>**Feltro** | <img src="app/static/estudio/capas/ia.webp" alt="Arte com IA" width="150"><br>**Arte com IA** |
 
-Com um dos 34 roteiros prontos, os três primeiros não gastam nada. Roteiro novo escrito por IA custa cerca de um
-centavo de real. A tela **Custos** mostra a previsão de cada visual, o que já foi cobrado, o teto do mês e o dólar com
-as taxas. Ao chegar no teto, nada mais usa IA paga.
+Os 14 primeiros são desenhados por código, com letra, textura, luz e efeitos próprios, e não gastam nada. **Arte com IA**
+usa ilustrações (ou vídeos curtos) feitas no OpenRouter como cenário, com o mesmo personagem na frente. O preço aparece
+antes de gravar. Os visuais se revezam sozinhos, e você escolhe o peso de cada um no piloto.
 
 ## O jeito da animação
 
-- **Gente de todo formato**: 290 pessoas com corpo, rosto e nariz próprios (alta, baixa, larga, magra, curvada…), e sete
-  formatos para o vídeo inteiro no Papel: de todo jeito, cabeção, palito, tesoura, pixel, teatro de sombras e clássico.
-- **41 mascotes vivos**, com rosto, braços e pernas: celular, robô, nuvem, bug, cadeado, Bíblia, candeia, sal, semente…
-  Existem no Papel e em 3D.
-- **Passagens entre cenas**: 18 no Papel (página, rasgo, recorte em coração, avião de papel, pixels…), 7 no 3D e 4 no
-  Cinema. Elas se alternam sozinhas, ou você fixa “página” ou “corte seco”.
-- **Câmera viva**: passeia pela cena e chega perto de quem fala. Dá para deixar parada.
+- **Abertura que prende**: todo vídeo começa com a pergunta do dia explodindo na tela. São 13 tipos (plantão, dossiê,
+  vidro quebrado, túnel, chuva de objetos, cartões, duelo…), e a capa do TikTok sai desse momento.
+- **Objeto para todo lado**: 474 objetos e bichos, 105 cenários e 25 efeitos. O que é falado pula na tela como adesivo.
+- **Gente de todo formato**: 290 pessoas com corpo, rosto e nariz próprios, em sete formatos (de todo jeito, cabeção,
+  palito, tesoura, pixel, teatro de sombras e clássico), e 41 mascotes vivos: celular, robô, nuvem, bug, Bíblia…
+- **33 passagens entre cenas**, sorteadas entre as que combinam com o visual, e câmera que passeia e chega perto.
 - **Encenação**: 84 poses, 18 expressões, gente que entra andando, cai, gira como cartão ou desce pendurada num fio.
 
-O padrão fica em **Configurações → Gravação**, cada vídeo pode ter o seu na aba **Visual**, e o piloto reveza os formatos
-que você marcar.
+O padrão fica em **Configurações → Gravação**, e cada vídeo pode ter o seu na aba **Visual**.
+
+## Polêmica e atualidade
+
+- **Radar**: uma vez por dia o OpenRouter procura na web o que está em alta entre fé e tecnologia. Só entra assunto com
+  fonte lida e data, e o texto só pode afirmar o que está na fonte. Cada busca custa perto de R$ 0,16.
+- **Piloto**: três em cada quatro vídeos saem dos temas quentes (dá para mudar). Os outros doze temas completam.
+- **54 roteiros prontos**, 20 deles sobre polêmicas e atualidades, com os dois lados e a Bíblia aberta. Eles funcionam
+  sem chave nenhuma.
+
+Roteiro novo escrito por IA custa cerca de um centavo de real.
+
+## Quanto gastou e quanto sobrou
+
+Com a chave do OpenRouter no painel, a tela **Custos** mostra o saldo, o gasto de hoje e do mês, a previsão e o que cada
+vídeo custou, item por item, já em reais com as taxas. Há um teto por mês (ao chegar nele, nada mais usa IA paga), aviso
+de saldo baixo e planilha para baixar. Sem saldo, o piloto continua nos visuais de graça.
+
+O saldo exato da conta só aparece com uma chave de gestão (*management key*), que o OpenRouter separa da chave comum.
+Sem ela, você informa quanto colocou e o painel desconta o que foi usado.
 
 ## As abas
 
-- **Início**: o que espera você, próximos posts, gasto do mês e a saúde da VM.
-- **Criar vídeo**: roteiro pronto, escrito por IA ou do zero, com prévia no navegador (não usa a VM).
-- **Temas e ideias**: doze frentes de fé e tecnologia. O piloto só usa as ligadas.
-- **Piloto automático**: escolhe o tema, grava e posta nos seus horários, com ou sem a sua aprovação.
-- **Vídeos**: biblioteca, agenda e postagem.
+- **Início**: o que espera você, próximos posts, assuntos em alta, gasto, saldo e a saúde da VM.
+- **Criar vídeo**: roteiro pronto, assunto em alta, escrito por IA ou do zero, com prévia no navegador (não usa a VM).
+- **Temas e ideias**: catorze frentes de fé e tecnologia, o radar e a sua lista de ideias.
+- **Piloto automático**: escolhe o tema e o visual, grava e posta nos seus horários, com ou sem a sua aprovação.
+- **Vídeos**: biblioteca, agenda, postagem e custo de cada um.
 - **Produtos**: o que você vende. Aparece nos vídeos, na legenda e numa página pública de links (`/links`).
 - **TikTok**: por onde o vídeo sai, conexão da conta e passo a passo.
 - **Seu personagem** e **Acervo**: roupa, rosto, e tudo o que existe para usar nas cenas.
@@ -57,8 +72,8 @@ de um vídeo por vez, em prioridade baixa e com um núcleo. Medido com vídeos d
 | | |
 |---|---|
 | Memória durante a gravação | até 1,2 GB, só enquanto grava |
-| Tempo | numa máquina ARM do GitHub com 1,5 núcleo, perto de 3 minutos em Papel e Estúdio 3D e 4 em Cinema. O processador da sua VM pode ser mais lento |
-| Tamanho do vídeo | 10 a 25 MB |
+| Tempo | de 2 a 4 minutos numa máquina ARM do GitHub com 1,5 núcleo, conforme o visual. O processador da sua VM pode ser mais lento |
+| Tamanho do vídeo | 10 a 45 MB, conforme o visual |
 
 A tela mede o ritmo da sua máquina e passa a prever o tempo real. Em **Configurações** você escolhe 720p, horários em
 que a VM não grava e em quantos dias os vídeos já postados são apagados.
@@ -78,7 +93,7 @@ produto seu, o aviso de conteúdo promocional vai junto.
 ## Bíblia
 
 O texto dos versículos nunca vem da IA: ela só indica a referência, e a plataforma coloca o texto exato da Bíblia
-Portuguesa Mundial (domínio público). Os 34 roteiros prontos já foram conferidos.
+Portuguesa Mundial (domínio público). Os 54 roteiros prontos já foram conferidos.
 
 ## Deploy (Portainer / Docker Swarm)
 
@@ -117,7 +132,7 @@ A cada push na `main`:
    (`feat:` → minor, `!:`/`BREAKING CHANGE` → major, resto → patch).
 3. **Imagem Docker** (amd64 e arm64, ex.: VPS Oracle Ampere) enviada para `ghcr.io/dhqdev/postop` com a tag `sha-…`.
 4. **Gravação em ARM**: a imagem sobe numa máquina ARM com os mesmos limites da stack e grava um vídeo em cada visual.
-   Tempo e memória aparecem no resumo da execução.
+   São três máquinas em paralelo; tempo e memória aparecem no resumo da execução.
 5. **Liberação**: só se a gravação deu certo, a imagem vira `latest`, `X.Y.Z` e `X.Y`, e sai a release `vX.Y.Z`.
 
 ## Por dentro
@@ -125,14 +140,15 @@ A cada push na `main`:
 | Pasta | O que tem |
 |---|---|
 | `app/static/estudio/motor/` | O motor: o mesmo código desenha a prévia no navegador e o vídeo na VM |
-| `app/static/estudio/` | Fotos 3D, sons, músicas e letras ([licenças](app/static/estudio/LICENCAS.md)) |
+| `app/static/estudio/` | Sons, músicas, letras e capas dos visuais ([licenças](app/static/estudio/LICENCAS.md)) |
 | `app/estudio/` | Roteiros, narração, trilha, Bíblia e a gravação (`filma.js`) |
 | `app/pipelines/canal.py`, `app/piloto.py` | O caminho de um vídeo e o piloto automático |
-| `app/ia.py`, `app/custos.py` | OpenRouter (imagem e vídeo) e a conta em reais |
+| `app/openrouter.py`, `app/ia.py` | OpenRouter: texto, pesquisa na web, imagem e vídeo |
+| `app/custos.py`, `app/saldo.py` | A conta em reais, o teto do mês e o saldo |
 | `app/publicador.py`, `app/tiktok.py` | Postagem |
 | `app/static/js/` | O painel, em JavaScript puro |
-| `atelie3d/` | Scripts do Blender que criaram as peças 3D. Não rodam na VM |
-| `app/render2d/`, `app/render3d/`, `app/pipelines/youtube_clips.py`… | Geradores antigos, fora do painel e da imagem |
+| `ferramentas/` | O que gera a Bíblia, os sons e as capas dos visuais. Não roda na VM |
+| `app/pipelines/youtube_clips.py` | Gerador antigo de cortes, fora do painel e da imagem |
 
 ### Como um roteiro é escrito
 

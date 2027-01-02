@@ -1,6 +1,8 @@
 """Prova da imagem: entra no painel, grava um vídeo curto em cada visual sem IA e confere o arquivo.
 
 python3 .github/prova/prova.py [endereço do painel] [senha]
+
+PARTE=2/3 grava só a segunda de três partes: o GitHub divide os visuais entre três máquinas.
 """
 
 import http.cookiejar
@@ -14,12 +16,7 @@ import urllib.request
 
 ONDE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000").rstrip("/")
 SENHA = sys.argv[2] if len(sys.argv) > 2 else "prova"
-# nome, visual, roteiro pronto e quantas cenas dele: o Papel vai inteiro, os outros só o começo
-FILMES = (
-    ("Papel", "papel", "haja-luz", 99),
-    ("Estúdio 3D", "3d", "sal-e-lampada", 2),
-    ("Cinema", "cinema", "ctrl-z", 2),
-)
+PARTE, DE = (int(x) for x in os.getenv("PARTE", "1/1").split("/"))
 navegador = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
@@ -41,6 +38,16 @@ def espera_painel() -> None:
         except OSError:
             time.sleep(1)
     sys.exit("O painel não respondeu em 90 segundos.")
+
+
+def filmes() -> list[tuple[str, str, str, int]]:
+    """Nome, visual, roteiro pronto e quantas cenas dele: o primeiro vai inteiro, os outros só a abertura e mais uma."""
+    roteiros = [r["slug"] for r in api("/api/roteiros")]
+    todos = [
+        (v["nome"], v["key"], roteiros[i % len(roteiros)], 2 if i else 99)
+        for i, v in enumerate(v for v in api("/api/canal")["visuais"] if v["gratis"])
+    ]
+    return todos[PARTE - 1 :: DE]
 
 
 def grava(visual: str, slug: str, cenas: int) -> dict:
@@ -82,8 +89,8 @@ espera_painel()
 api("/api/login", {"username": "admin", "password": SENHA})
 linhas = ["| Visual | Vídeo | Tempo para gravar | Só o desenho | Quadros por segundo | Memória | Arquivo |"]
 linhas.append("|---|---|---|---|---|---|---|")
-for nome, visual, slug, cenas in FILMES:
-    print(nome, flush=True)
+for nome, visual, slug, cenas in filmes():
+    print(nome, slug, flush=True)
     f = grava(visual, slug, cenas)
     linhas.append(
         f"| {nome} | {f['dur']:.1f} s | {f['total']:.0f} s | {f['desenho']} s "
